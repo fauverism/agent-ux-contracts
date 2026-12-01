@@ -1,4 +1,4 @@
-# Progress: AI UX Patterns Catalog
+# Progress: agent-ux-contracts
 
 **Last updated:** 2026-11-11  
 **Status:** v1 is built and the gate is green; it is not launched. 10/10 patterns at production standard, MCP server with 2 tools, static site with live demos. Open launch blockers and owner decisions are tracked in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). For current test and eval counts run `npm run check`; the counts in the dated entries below are historical.
@@ -163,7 +163,7 @@ A spot check found `approval-gate`'s `controls-accessible` test asserted only th
 The live list is the gaps table in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). As of 2026-11-11:
 
 1. **Get the site live.** `site/out` builds cleanly, but `https://agent-ux-contracts.vercel.app` returns `DEPLOYMENT_NOT_FOUND`. Reconnect or redeploy the Vercel project; update `SITE_URL` in [site/lib/site.ts](site/lib/site.ts) if the domain differs.
-2. **Decide the license.** "All Rights Reserved" contradicts the adoption instructions on every pattern page.
+2. **License: MIT** (decided 2026-11-26; LICENSE.md and package.json fields updated).
 3. **Claim the Buttondown username** (`agent-ux-contracts`) or swap the constant in [site/lib/site.ts](site/lib/site.ts).
 4. **Decide distribution** for the MCP server (clone-and-build, npm, or hosted).
 5. **Record the 90-second demo** — script is final in [mcp-server/DEMO.md](mcp-server/DEMO.md).

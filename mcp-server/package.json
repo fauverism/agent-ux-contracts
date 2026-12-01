@@ -1,6 +1,7 @@
 {
   "name": "agent-ux-contracts-mcp",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "version": "0.1.0",
   "description": "MCP server exposing search_patterns and scaffold_pattern over the agent-ux-contracts catalog.",

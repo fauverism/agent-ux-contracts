@@ -1,6 +1,7 @@
 {
   "name": "agent-ux-contracts",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Catalog of AI interface UX patterns: machine-readable contracts, generated docs, reference implementations, MCP server.",
   "engines": {

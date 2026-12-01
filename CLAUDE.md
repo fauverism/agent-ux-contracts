@@ -1,4 +1,4 @@
-# AI UX Patterns — Project Context
+# agent-ux-contracts — Project Context
 
 ## Thesis
 Design systems for humans are documentation; design systems for agents are
