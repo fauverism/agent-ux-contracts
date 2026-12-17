@@ -41,12 +41,11 @@
       "action": "Read what the pattern is for, in plain language, on its page.",
       "uses": {
         "kind": "read",
-        "target": "https://agent-ux-contracts.vercel.app/patterns/approval-gate/",
+        "target": "https://ai-ux-patterns-tan.vercel.app/patterns/approval-gate/",
         "where": "web"
       },
       "expect": "The plain-language overview and the numbered constraints.",
-      "available": false,
-      "gap": "site-not-live"
+      "available": true
     },
     {
       "id": "s2",
@@ -54,7 +53,7 @@
       "action": "Paste a link to each rule into the ticket, so anyone reading it lands on the rule itself.",
       "uses": {
         "kind": "read",
-        "target": "https://agent-ux-contracts.vercel.app/patterns/approval-gate/#explicit-consent",
+        "target": "https://ai-ux-patterns-tan.vercel.app/patterns/approval-gate/#explicit-consent",
         "where": "web"
       },
       "expect": "The page scrolls to the explicit-consent constraint.",
@@ -154,15 +153,6 @@
     }
   ],
   "gaps": [
-    {
-      "id": "site-not-live",
-      "summary": "The site is not deployed, so no pattern page can be reached.",
-      "evidence": "https://agent-ux-contracts.vercel.app returned Vercel DEPLOYMENT_NOT_FOUND on 2026-11-11. The site builds cleanly from this repository.",
-      "fix": "Reconnect or redeploy the Vercel project.",
-      "scope": "owner-decision",
-      "decision": "launch",
-      "size": "S"
-    },
     {
       "id": "no-constraint-anchors",
       "summary": "A constraint cannot be linked to. The pattern page renders constraints as numbered clauses with no id on each.",

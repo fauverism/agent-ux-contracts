@@ -153,3 +153,8 @@ vite.config.ts.timestamp-*
 
 # mcp-server test scratch
 mcp-server/.scaffold-tmp/
+
+# Playwright output and demo captures (site/e2e)
+site/test-results/
+site/playwright-report/
+site/captures/

@@ -1,5 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm install --prefix site && npm run build --prefix site",
-  "outputDirectory": "site/out"
+  "outputDirectory": "site/out",
+  "headers": [
+    {
+      "source": "/demos/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' https://robertfauver.com https://www.robertfauver.com"
+        }
+      ]
+    }
+  ]
 }

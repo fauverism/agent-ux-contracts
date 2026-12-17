@@ -38,6 +38,7 @@ body {
 
 .shell-header {
   display: flex;
+  flex-wrap: wrap; /* holds at 320px: the nav drops under the mark */
   justify-content: space-between;
   align-items: baseline;
   gap: 1.5rem;
@@ -58,7 +59,8 @@ body {
 
 .shell-nav {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
 }
 
 .shell-nav a {
@@ -149,7 +151,8 @@ body {
   padding: 0.0625rem 0.5rem;
   border: 1px solid currentColor;
   border-radius: 1px;
-  background: color-mix(in oklab, currentColor 7%, transparent);
+  /* 7% measured 4.48:1 for MUST text on paper (axe); 4% holds AA. */
+  background: color-mix(in oklab, currentColor 4%, transparent);
   /* letterpress: a faint top deboss inside the frame */
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 14%, transparent);
   white-space: nowrap;

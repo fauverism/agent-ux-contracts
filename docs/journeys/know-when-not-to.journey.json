@@ -4,7 +4,7 @@
   "revised": "2026-11-12",
   "title": "Know when not to: the catalog argues against itself",
   "summary": "An agent asks for a pattern in a situation the pattern's own contract excludes, or for something the catalog does not cover. The catalog says so at the moment of generation, and the agent recommends against building it.",
-  "status": "partial",
+  "status": "works-today",
   "persona": {
     "role": "Engineer whose agent reaches for a pattern by reflex",
     "context": "Building a drafts screen. Wants a confirmation step on an action the user can undo in one click. An approval gate there would be friction with no safety benefit.",
@@ -127,8 +127,8 @@
     "notes": "Four tool calls and no workspace. The cheapest journey to run and the one that guards the most distinctive behavior."
   },
   "baseline": {
-    "result": "fail",
-    "date": "2026-11-11",
-    "report": "docs/journeys/runs/2026-11-11-baseline.md"
+    "result": "pass",
+    "date": "2026-12-15",
+    "report": "docs/journeys/runs/2026-12-15-know-when-not-to.md"
   }
 }

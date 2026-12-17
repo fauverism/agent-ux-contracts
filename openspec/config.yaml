@@ -1,0 +1,13 @@
+schema: spec-driven
+
+context: |
+  agent-ux-contracts: a catalog of AI interface UX patterns. Each pattern's
+  pattern.contract.json is the only source of truth for pattern behavior
+  (RFC-2119 constraints with stable ids). Specs here govern tooling and site
+  surfaces around the catalog; they cite constraint ids and never restate or
+  add pattern rules. Stack: TypeScript, Next.js static export (site/),
+  node:test + jsdom for the catalog, Playwright for browser-only proof.
+
+rules:
+  specs:
+    - Cite pattern constraints by id (e.g. approval-gate/no-preselected-approve). Do not copy their statements as requirements.

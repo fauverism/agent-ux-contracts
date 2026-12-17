@@ -67,6 +67,8 @@ npm --prefix mcp-server run eval         # search scorecard only
 npm run new-pattern -- <id> [Display Name]   # scaffold a new pattern skeleton
 npm --prefix site run dev                # site dev server (see the gotcha below)
 npm --prefix site run build              # static export → site/out
+npm --prefix site run e2e                # live demo Playwright suite, against site/out (build first)
+npm --prefix site run capture            # record ~60 s walkthroughs → site/captures/ (gitignored)
 ```
 
 ---
@@ -161,7 +163,10 @@ if behavior moved, and update the impls' trace headers.
   from `out/index.html`. Don't add a client component to the homepage without
   accepting the JS cost.
 - **Keep client interactivity in isolated `'use client'` islands** (currently
-  `ViewToggle`, `CopyButton`). Server-render everything else.
+  `ViewToggle`, `CopyButton`, the pattern-page demos, and `LiveDemo` on `/demos/*`).
+- **Live demo checks judge only what is observable** (focus, visibility, accessible
+  names, ARIA, live-region text). Never read a component's own state in a check, and
+  give every new check a Playwright test in each direction (pass and fail). Server-render everything else.
 - Fonts load from the **Google Fonts CDN** (`app/layout.tsx`) — DM Sans + Google
   Sans Code. If you add a weight/face, update that `<link>`.
 

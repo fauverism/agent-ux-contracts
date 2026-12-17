@@ -48,3 +48,12 @@ jobs:
 
       - name: Site build (static export)
         run: npm --prefix site run build
+
+      # Browser proof for the live contract demos: every MUST check passes
+      # under correct use and fails under a violation (openspec:
+      # add-live-contract-demos).
+      - name: Install Chromium for Playwright
+        run: npx --prefix site playwright install --with-deps chromium
+
+      - name: Live demo e2e (Playwright)
+        run: npm --prefix site run e2e

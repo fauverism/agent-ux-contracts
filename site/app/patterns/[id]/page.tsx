@@ -12,6 +12,7 @@ import { SubscribeBlock } from '@/components/SubscribeBlock';
 import { RevStamp } from '@/components/RevStamp';
 import { AdoptSection } from '@/components/AdoptSection';
 import { PatternDemo, hasDemo } from '@/components/demos';
+import { hasLiveDemo } from '@/lib/live-demos';
 import { getPattern, getPatternIds, type Pattern } from '@/lib/patterns';
 import { highlightJson } from '@/lib/highlight';
 import { REPO } from '@/lib/site';
@@ -50,6 +51,13 @@ function HumanView({ pattern }: { pattern: Pattern }) {
         <>
           <SectionHead>Live demo</SectionHead>
           <PatternDemo id={contract.id} />
+          {hasLiveDemo(contract.id) && (
+            <p className="demo-note">
+              <a href={`/demos/${contract.id}/`}>
+                Watch each MUST rule checked live, and break one on purpose
+              </a>
+            </p>
+          )}
         </>
       )}
 
