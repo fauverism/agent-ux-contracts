@@ -27,12 +27,12 @@
       "action": "Open the pattern page and find the install line.",
       "uses": {
         "kind": "read",
-        "target": "https://agent-ux-contracts.vercel.app/patterns/approval-gate/",
+        "target": "https://ai-ux-patterns-tan.vercel.app/patterns/approval-gate/",
         "where": "web"
       },
       "expect": "One copyable command near the top of the page.",
       "available": false,
-      "gap": "site-not-live"
+      "gap": "no-one-line-install"
     },
     {
       "id": "s2",
@@ -85,15 +85,6 @@
     }
   ],
   "gaps": [
-    {
-      "id": "site-not-live",
-      "summary": "The site is not deployed, so no pattern page can be reached.",
-      "evidence": "https://agent-ux-contracts.vercel.app returned Vercel DEPLOYMENT_NOT_FOUND on 2026-11-11.",
-      "fix": "Reconnect or redeploy the Vercel project.",
-      "scope": "owner-decision",
-      "decision": "launch",
-      "size": "S"
-    },
     {
       "id": "no-one-line-install",
       "summary": "Nothing can be installed without cloning the repository.",

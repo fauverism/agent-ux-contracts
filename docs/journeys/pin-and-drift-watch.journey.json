@@ -66,7 +66,7 @@
       "action": "Find out what changed between the pinned version and the current one: which constraints were added, removed, or reworded.",
       "uses": {
         "kind": "read",
-        "target": "https://agent-ux-contracts.vercel.app/patterns/interruption-cancel/",
+        "target": "https://ai-ux-patterns-tan.vercel.app/patterns/interruption-cancel/",
         "where": "web"
       },
       "expect": "A per-version change record for the contract.",

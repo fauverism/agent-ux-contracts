@@ -98,7 +98,6 @@ the launch view. The full list, with evidence per use case, is the gap index:
 
 | # | Gap | Evidence | Kind |
 | --- | --- | --- | --- |
-| 1 | **The site is not live.** `https://agent-ux-contracts.vercel.app` returns Vercel `DEPLOYMENT_NOT_FOUND`. | `curl -I` on 2026-11-11; `SITE_URL` in `site/lib/site.ts` | Launch blocker |
 | 2 | **The license forbids the adoption path.** `LICENSE.md` is "All Rights Reserved", while every pattern page tells readers to clone the repo and copy the implementation. | `LICENSE.md`, `site/components/AdoptSection.tsx` | Owner decision |
 | 3 | **The MCP server only installs from a local clone.** Both packages are `private`, nothing is published, setup needs an absolute path to `dist/index.js`. | `mcp-server/package.json`, `mcp-server/README.md` | Product gap |
 | 4 | **The subscribe form posts to an unclaimed Buttondown username.** | `BUTTONDOWN_USERNAME` in `site/lib/site.ts` | Launch blocker |
@@ -106,6 +105,11 @@ the launch view. The full list, with evidence per use case, is the gap index:
 | 6 | **No real usage signal.** The search evals are authored, not harvested from real agent queries. | `mcp-server/evals/cases.ts` | Learning gap |
 | 8 | **The "don't use this here" warning only reaches wording the contracts anticipate.** It no longer fires on substrings or single shared words, and it quotes the right exclusion. A paraphrase that shares no words with the exclusion text still draws nothing. This is the capability no neighbor has. | [`mcp-server/DESIGN.md`](../mcp-server/DESIGN.md) amendment 17; `know-when-not-to` journey | Product gap; the full fix is the deferred embeddings provider |
 | 9 | **Some proof is thinner than it reads.** At least one accessibility test is named for a rule it only partly proves. The `contract-auditor` has not been run across the catalog. | [Baseline run](journeys/runs/2026-11-11-baseline.md) | Defect, in scope |
+
+Closed on 2026-12-17: gap 1. The site is live at
+`https://ai-ux-patterns-tan.vercel.app` (Vercel project `ai-ux-patterns`,
+production deploys from `main`), and `SITE_URL` points there. The domain
+decision (open decision 4) still stands; `SITE_URL` is the one place to change.
 
 Closed on 2026-11-12: gap 7, the scaffold's verify command failing every test
 unless the consumer's `tsconfig` set `jsx` to `react-jsx`. Scaffolded React

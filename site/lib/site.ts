@@ -1,6 +1,6 @@
 /* One place for the site's outward-facing facts. */
 
-export const SITE_URL = 'https://agent-ux-contracts.vercel.app';
+export const SITE_URL = 'https://ai-ux-patterns-tan.vercel.app';
 export const REPO = 'https://github.com/fauverism/agent-ux-contracts';
 export const EMAIL = 'robertfauver@gmail.com';
 
