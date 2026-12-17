@@ -163,7 +163,7 @@ A spot check found `approval-gate`'s `controls-accessible` test asserted only th
 
 The live list is the gaps table in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). As of 2026-11-11:
 
-1. **Get the site live.** `site/out` builds cleanly, but `https://agent-ux-contracts.vercel.app` returns `DEPLOYMENT_NOT_FOUND`. Reconnect or redeploy the Vercel project; update `SITE_URL` in [site/lib/site.ts](site/lib/site.ts) if the domain differs.
+1. ~~**Get the site live.**~~ Done 2026-12-17: production at `https://ai-ux-patterns-tan.vercel.app` (Vercel project `ai-ux-patterns`, deploys from `main`); `SITE_URL` updated. An owned domain is still an open decision.
 2. **License: MIT** (decided 2026-11-26; LICENSE.md and package.json fields updated).
 3. **Claim the Buttondown username** (`agent-ux-contracts`) or swap the constant in [site/lib/site.ts](site/lib/site.ts).
 4. **Decide distribution** for the MCP server (clone-and-build, npm, or hosted).
