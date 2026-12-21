@@ -1,6 +1,6 @@
 # Progress: agent-ux-contracts
 
-**Last updated:** 2026-12-18  
+**Last updated:** 2026-12-21  
 **Status:** v1 is built and the gate is green; it is not launched. 10/10 patterns at production standard, MCP server with 2 tools, static site with live demos. Open launch blockers and owner decisions are tracked in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). For current test and eval counts run `npm run check`; the counts in the dated entries below are historical.
 
 ## Log since the 2026-06-12 snapshot
@@ -18,6 +18,7 @@ Entries below this section were written on or before 2026-06-12 and are kept as 
 - **2026-11-12 (bad input)** — Sent 53 kinds of bad input to both MCP tools over stdio and asked of each response whether an agent could recover from it alone. Sixteen could not: unrelated ids offered as `did_you_mean` or `nearest.suggestions`, empty candidate lists with an instruction to pick from them, empty search results that did not say whether the query, a filter, or the catalog was the reason, and unknown arguments dropped silently. Fixed in-band, with a test per fix; decisions and alternatives are in `mcp-server/DESIGN.md` amendment 18. Input-shape errors raised by the SDK (missing or wrongly typed arguments) keep the SDK's own text format; they were already recoverable.
 - **2026-12-16** — Drift check (`/drift-check fix`). Gate green. Closed NORTH-STAR gap 2: `LICENSE.md` has been MIT since 2026-11-30. Removed two stale MCP counts from standing text in this file. Reported, not changed: the open license decision in NORTH-STAR, two journeys that still list the license gap, and dated research docs that still describe "All Rights Reserved".
 - **2026-12-18** — Proposed `mcp-server/DESIGN.md` amendment 19 (not implemented; awaiting owner review). When the top search result is weak and cautioned, the low-confidence advisory would say so, instead of contradicting the caution. This came from finding 1 of the `know-when-not-to` re-run. Measuring first overturned the report's suggested fix of dropping the advisory, because off-catalog queries also produce cautioned weak top results.
+- **2026-12-21** — Implemented amendment 19 after owner approval. When the top search result is weak and cautioned, the low-confidence advisory now says that either the pattern excludes the case or the need is outside the catalog, and that the result should not be adopted as it stands. It no longer contradicts the caution. Other advisories are unchanged. The `advisory` eval kind takes an optional `mentions`, two eval cases and three unit tests were added, and `off-topic-graze` pins the generic wording.
 
 ## What's Done
 

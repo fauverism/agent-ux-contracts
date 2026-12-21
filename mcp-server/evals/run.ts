@@ -106,14 +106,18 @@ function runCase(c: EvalCase): CaseResult {
       };
     }
     case 'advisory': {
-      const pass = outcome.results.length > 0 && Boolean(outcome.advisory);
+      const { mentions } = c.expect;
+      const worded = !mentions || Boolean(outcome.advisory?.includes(mentions));
+      const pass = outcome.results.length > 0 && Boolean(outcome.advisory) && worded;
       return {
         pass,
         detail: pass
           ? 'weak results flagged with low-confidence advisory'
           : outcome.results.length === 0
             ? 'expected weak results, got none'
-            : `results returned without advisory (top score ${outcome.results[0].score})`,
+            : !outcome.advisory
+              ? `results returned without advisory (top score ${outcome.results[0].score})`
+              : `advisory does not mention "${mentions}": ${outcome.advisory}`,
       };
     }
     case 'fallback': {

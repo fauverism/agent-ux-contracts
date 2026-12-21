@@ -12,7 +12,8 @@ export type Expectation =
   | { kind: 'caution_only'; id: string; quotes?: string }
   /** No result carries a caution. */
   | { kind: 'no_cautions' }
-  | { kind: 'advisory' }
+  /** Weak results with an advisory (optionally containing `mentions`). */
+  | { kind: 'advisory'; mentions?: string }
   | { kind: 'fallback' };
 
 export interface EvalCase {
@@ -201,7 +202,22 @@ export const CASES: EvalCase[] = [
     // "timeout" grazes error-recovery; the response must say low confidence,
     // not present the graze as a 0.8-score answer (UX-review finding).
     query: 'kubernetes ingress timeout misconfiguration',
-    expect: { kind: 'advisory' },
+    expect: { kind: 'advisory', mentions: 'covered only a small fraction' },
+  },
+  {
+    name: 'advisory-cautioned-on-catalog',
+    // The right pattern, cautioned, under LOW_CONFIDENCE: the advisory must
+    // not contradict the caution (DESIGN.md amendment 19; know-when-not-to
+    // re-run 2026-12-15, finding 1).
+    query: 'ask permission before a read-only operation',
+    expect: { kind: 'advisory', mentions: "don't-use-when matches your query" },
+  },
+  {
+    name: 'advisory-cautioned-off-catalog',
+    // Off-catalog, yet the top result is weak and cautioned: the advisory
+    // must keep the off-catalog reading (amendment 19's counter-case).
+    query: 'kubernetes jobs retried automatically in the background with no user decision',
+    expect: { kind: 'advisory', mentions: 'or the need is outside this catalog' },
   },
   {
     name: 'no-false-caution',

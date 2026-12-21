@@ -420,8 +420,8 @@ Approved design, adjusted where implementation proved a decision wrong:
     *Not changed:* no field was removed or renamed, and no output schema
     changed; `advisory` already existed and error context is free-form.
 
-19. **PROPOSED, not implemented, awaiting owner review: the low-confidence
-    advisory accounts for a cautioned top result (2026-12-18).** Found by
+19. **The low-confidence advisory accounts for a cautioned top result
+    (proposed 2026-12-18, approved and implemented 2026-12-21).** Found by
     the `know-when-not-to` re-run
     (`docs/journeys/runs/2026-12-15-know-when-not-to.md`, finding 1).
     `ask permission before a read-only operation` returns approval-gate
@@ -450,9 +450,9 @@ Approved design, adjusted where implementation proved a decision wrong:
     need is outside the catalog", and neither the score nor the caution can
     tell them apart. In both cases the agent should not adopt the top
     result as it stands.
-    *Decision proposed.* When `results[0]` carries a caution and its score
+    *Decision.* When `results[0]` carries a caution and its score
     is under `LOW_CONFIDENCE`, the advisory says so instead of the generic
-    text, along the lines of: *"Low confidence (score 0.25), and the top
+    text: *"Low confidence (score 0.25), and the top
     result's own don't-use-when matches your query — see its caution.
     Either that pattern excludes your case or the need is outside this
     catalog; the score cannot tell which. In both cases do not adopt it as
@@ -472,14 +472,20 @@ Approved design, adjusted where implementation proved a decision wrong:
     correct in both populations, and it carries the reason not to build.
     *Why this:* the change is wording only. It keeps both true signals and
     states the one action they share.
-    *Gate, on implementation:* the `advisory` eval kind gains an optional
-    `mentions` string (as `caution_only` has `quotes`). Two new cases expect
-    the cautioned wording: `ask permission before a read-only operation`
-    (on-catalog) and `kubernetes jobs retried automatically in the
-    background with no user decision` (off-catalog). `off-topic-graze`
-    keeps the generic wording. Plus a unit test for each branch in
-    `test/search.test.ts`. No contract changes, and no change to the
+    *Gate:* the `advisory` eval kind takes an optional `mentions` string
+    (as `caution_only` has `quotes`). Two cases expect the cautioned
+    wording: `advisory-cautioned-on-catalog` (`ask permission before a
+    read-only operation`) and `advisory-cautioned-off-catalog`
+    (`kubernetes jobs retried automatically in the background with no user
+    decision`). `off-topic-graze` now pins the generic wording. Both new
+    cases failed before the change. `test/search.test.ts` covers the three
+    branches: weak and cautioned, weak and uncautioned, and strong and
+    cautioned (no advisory). No contract changes, and no change to the
     output schema.
+    *Result,* re-measured on the same queries: every weak, cautioned top
+    result gets the cautioned wording (12 of the 76 eval and journey
+    queries, 10 of the 15 off-catalog probes). None still gets the generic
+    text, and every advisory keeps the off-catalog reading.
 
 The 19-case scorecard (`npm run eval`, wired into `npm run check`) is the
 regression harness for all of the above: 100% at ship.

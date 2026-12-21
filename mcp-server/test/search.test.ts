@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PatternCatalog } from '../src/loader.js';
-import { LexicalSearchProvider, searchPatterns, nearestIds } from '../src/search.js';
+import { LexicalSearchProvider, searchPatterns, nearestIds, LOW_CONFIDENCE } from '../src/search.js';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -130,6 +130,36 @@ test('recovery: an unsupported framework filter names the supported ones and wha
 
   const cased = searchPatterns(catalog, provider, 'stop button', { framework: 'React' });
   assert.match(cased.advisory ?? '', /Did you mean "react"\?/);
+});
+
+// --- low-confidence advisory wording (DESIGN.md amendment 19) ---
+
+test('advisory: a weak, cautioned top result gets the cautioned wording, not the generic one', () => {
+  const outcome = searchPatterns(catalog, provider, 'ask permission before a read-only operation');
+  assert.equal(outcome.results[0]?.pattern.contract.id, 'approval-gate');
+  assert.ok(outcome.results[0].caution, 'top result is cautioned');
+  assert.ok(outcome.results[0].score < LOW_CONFIDENCE, 'top result is weak');
+  assert.match(outcome.advisory ?? '', /don't-use-when matches your query/);
+  assert.match(outcome.advisory ?? '', /do not adopt it as it stands/);
+  assert.doesNotMatch(outcome.advisory ?? '', /covered only a small fraction/);
+  assert.equal(outcome.nearest?.categories.length, 5, 'category map still rides along');
+});
+
+test('advisory: a weak top result without a caution keeps the generic wording', () => {
+  const outcome = searchPatterns(catalog, provider, 'kubernetes ingress timeout misconfiguration');
+  assert.ok(outcome.results.length > 0);
+  assert.equal(outcome.results[0].caution, undefined, 'top result is not cautioned');
+  assert.match(outcome.advisory ?? '', /covered only a small fraction/);
+  assert.doesNotMatch(outcome.advisory ?? '', /don't-use-when/);
+  assert.equal(outcome.nearest?.categories.length, 5);
+});
+
+test('advisory: a strong, cautioned top result still gets no advisory', () => {
+  const outcome = searchPatterns(catalog, provider, 'confirm before a low-risk reversible action');
+  assert.equal(outcome.results[0]?.pattern.contract.id, 'approval-gate');
+  assert.ok(outcome.results[0].caution, 'top result is cautioned');
+  assert.ok(outcome.results[0].score >= LOW_CONFIDENCE, 'top result is strong');
+  assert.equal(outcome.advisory, undefined);
 });
 
 test('nearestIds: an alias resolves to its pattern first; unrelated strings get no candidates', () => {
