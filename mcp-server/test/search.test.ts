@@ -4,6 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PatternCatalog } from '../src/loader.js';
 import { LexicalSearchProvider, searchPatterns, nearestIds, LOW_CONFIDENCE } from '../src/search.js';
+import { CASES } from '../evals/cases.js';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -160,6 +161,54 @@ test('advisory: a strong, cautioned top result still gets no advisory', () => {
   assert.ok(outcome.results[0].caution, 'top result is cautioned');
   assert.ok(outcome.results[0].score >= LOW_CONFIDENCE, 'top result is strong');
   assert.equal(outcome.advisory, undefined);
+});
+
+// --- rationale points at a caution only when there is one (DESIGN.md amendment 20) ---
+
+test('rationale: no result anywhere in the eval set says "see caution" without a caution', () => {
+  const dangling: string[] = [];
+  for (const c of CASES) {
+    const { results } = searchPatterns(catalog, provider, c.query, { category: c.category });
+    for (const r of results) {
+      if (r.rationale.includes('see caution') && !r.caution) {
+        dangling.push(`${c.name}: ${r.pattern.contract.id}`);
+      }
+    }
+  }
+  assert.deepEqual(dangling, []);
+});
+
+test('rationale: a cautioned result matched on exclusion text still points at its caution', () => {
+  const { results } = searchPatterns(
+    catalog,
+    provider,
+    'requests are retried automatically in the background and the user never has to decide anything',
+  );
+  const r = results.find((x) => x.pattern.contract.id === 'error-recovery');
+  assert.ok(r?.caution, 'error-recovery is cautioned');
+  assert.match(r.rationale, /don't-use-when — see caution\./);
+});
+
+test('rationale: a weak match on a dontUseWhen entry says so and does not point at a caution', () => {
+  const { results } = searchPatterns(catalog, provider, 'gate a trivially reversible low-stakes action');
+  const r = results.find((x) => x.pattern.contract.id === 'prompt-composer');
+  assert.ok(r, 'prompt-composer is returned');
+  assert.equal(r.caution, undefined);
+  assert.equal(
+    r.rationale,
+    "Weak match: the query's words appear only in this pattern's don't-use-when, not enough to raise a caution.",
+  );
+});
+
+test('rationale: a match only on guidance.dont is named as implementation advice, not don\'t-use-when', () => {
+  const { results } = searchPatterns(catalog, provider, 'reversible action');
+  const r = results.find((x) => x.pattern.contract.id === 'interruption-cancel');
+  assert.ok(r, 'interruption-cancel is returned');
+  assert.equal(r.caution, undefined);
+  assert.equal(
+    r.rationale,
+    "Weak match: the query's words appear only in this pattern's implementation advice.",
+  );
 });
 
 test('nearestIds: an alias resolves to its pattern first; unrelated strings get no candidates', () => {

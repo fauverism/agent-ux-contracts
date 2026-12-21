@@ -487,8 +487,8 @@ Approved design, adjusted where implementation proved a decision wrong:
     queries, 10 of the 15 off-catalog probes). None still gets the generic
     text, and every advisory keeps the off-catalog reading.
 
-20. **PROPOSED, not implemented, awaiting owner review: a rationale points
-    at a caution only when there is one (2026-12-21).** Found by the
+20. **A rationale points at a caution only when there is one (proposed
+    and approved 2026-12-21, implemented the same day).** Found by the
     `know-when-not-to` re-run
     (`docs/journeys/runs/2026-12-15-know-when-not-to.md`, finding 2).
     `rationaleFor` turns a result whose best-ranked field is exclusion text
@@ -506,12 +506,14 @@ Approved design, adjusted where implementation proved a decision wrong:
     and amendment 19's 15 off-catalog probes. They returned 407 results.
     52 rationales say "see caution". 5 of those carry a caution. 47 do not,
     spread over 34 of the 91 queries. None of the 47 ranks first; all are
-    tail results scoring 0.016 to 0.116. 44 come from a `dontUseWhen`
-    entry that fell below the caution rule, and 3 from `guidance.dont`
-    lines. The journey's `gate a trivially reversible low-stakes action` is
+    tail results scoring 0.016 to 0.116. 39 come from a `dontUseWhen`
+    entry that fell below the caution rule, and 8 from `guidance.dont`
+    lines. (The proposal said 44 and 3, from an approximate word match. The
+    implementation knows each result's source exactly, and gives 39 and
+    8.) The journey's `gate a trivially reversible low-stakes action` is
     typical: prompt-composer, confidence-indicator, error-recovery and
     interruption-cancel each say "see caution", and none has one.
-    *Decision proposed.* The `dontText` rationale depends on the result,
+    *Decision.* The `dontText` rationale depends on the result,
     not just the field:
     - a caution fired: unchanged, *"Query matches this pattern's
       don't-use-when — see caution."*;
@@ -540,12 +542,21 @@ Approved design, adjusted where implementation proved a decision wrong:
     what the response does not contain. The new sentences also say what
     the match is: weak, and from text that is not about what the pattern
     is for.
-    *Gate, on implementation:* a unit test runs every query in
+    *Gate:* a unit test in `test/search.test.ts` runs every query in
     `evals/cases.ts` and fails on any result whose rationale says "see
-    caution" without a `caution`. It also checks one result per branch: a
-    cautioned `dontText` result, a weak `dontUseWhen` match, and a
-    `guidance.dont` match, each chosen from the measured set. No eval kind,
-    contract, or schema changes.
+    caution" without a `caution`. Three more pin one result per branch, all
+    from the measured set: error-recovery for `requests are retried
+    automatically in the background and the user never has to decide
+    anything` (cautioned), prompt-composer for `gate a trivially reversible
+    low-stakes action` (weak `dontUseWhen`), and interruption-cancel for
+    `reversible action` (`guidance.dont`: "cancel is the safe action").
+    Three of the four failed before the change; the cautioned one is the
+    regression guard. No eval kind, contract, or schema changes.
+    *Result,* comparing old and new code over the same 91 queries: no
+    response differs in anything but rationale text (results, order,
+    scores, cautions, advisories, `nearest` are identical). Exactly the 47
+    dangling rationales changed. "See caution" now appears on 5 results,
+    all of which carry a caution.
 
 The 19-case scorecard (`npm run eval`, wired into `npm run check`) is the
 regression harness for all of the above: 100% at ship.
