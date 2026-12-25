@@ -12,12 +12,33 @@ Two tools over the pattern catalog, stdio transport:
   array and `compliance_notes` mapping every MUST rule to the code anchor
   that satisfies it. The receiving agent can verify, not just trust.
 
-The server owns no pattern data — it reads `../patterns/*/pattern.contract.json`
-at startup, validates each against `../schema/pattern-contract.schema.json`
+The server owns no pattern data. In a checkout it reads the repo's
+`patterns/*/pattern.contract.json` at startup; the npm package carries a copy in
+`catalog/`, made when it is packed. It validates each contract against
+`schema/pattern-contract.schema.json`
 (ajv strict, same config as the CI gate), refuses to serve invalid contracts,
 and logs which ones failed. Design decisions and trade-offs: [DESIGN.md](DESIGN.md).
 
-## Setup
+## Install
+
+```bash
+claude mcp add agent-ux-contracts -- npx -y agent-ux-contracts-mcp
+```
+
+Cursor (`.cursor/mcp.json`) or any client that takes `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "agent-ux-contracts": {
+      "command": "npx",
+      "args": ["-y", "agent-ux-contracts-mcp"]
+    }
+  }
+}
+```
+
+## Run from a checkout
 
 ```bash
 cd mcp-server
@@ -50,8 +71,9 @@ No build step during development: swap the command for
 `"env": { "MCP_DEV": "1" }` — contract edits are picked up per tool call via
 mtime checks, no restart needed.
 
-Running the server from outside the repo? Set `AGENT_UX_CONTRACTS_ROOT` to the
-checkout that contains `patterns/` and `schema/`.
+To serve a different catalog, set `AGENT_UX_CONTRACTS_ROOT` to a checkout that
+contains `patterns/`, `schema/`, and `scripts/setup-dom.mjs`. It wins over the
+bundled copy.
 
 ## Example conversations
 
