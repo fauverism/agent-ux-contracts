@@ -1,18 +1,16 @@
 #!/usr/bin/env node
 /**
- * Entry point: stdio transport. The repo root (containing patterns/ and
- * schema/) defaults to the directory above mcp-server/; override with
- * AGENT_UX_CONTRACTS_ROOT for out-of-tree checkouts.
+ * Entry point: stdio transport. The catalog root is AGENT_UX_CONTRACTS_ROOT,
+ * else the catalog/ bundled in the npm package, else the repo root.
  */
-import { dirname, join, resolve } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { resolveCatalogRoot } from './root.js';
 import { createServer } from './server.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// src/ or dist/ → mcp-server/ → repo root.
-const defaultRoot = join(here, '..', '..');
-const repoRoot = resolve(process.env.AGENT_UX_CONTRACTS_ROOT ?? defaultRoot);
+const repoRoot = resolveCatalogRoot(here, process.env.AGENT_UX_CONTRACTS_ROOT);
 
 const { server } = createServer({ repoRoot });
 

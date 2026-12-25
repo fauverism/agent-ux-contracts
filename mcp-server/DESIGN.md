@@ -558,6 +558,18 @@ Approved design, adjusted where implementation proved a decision wrong:
     dangling rationales changed. "See caution" now appears on 5 results,
     all of which carry a caution.
 
+21. **The npm package carries its own copy of the catalog (2026-12-25).** The
+    root lookup is `AGENT_UX_CONTRACTS_ROOT`, then `catalog/` beside `dist/`,
+    then the repo root. `scripts/bundle-catalog.mjs` copies only the files the
+    server reads: contracts, `doc.mdx`, the schema, `setup-dom.mjs`, and each
+    reference implementation with its test and COMPLIANCE.md, because
+    `scaffold_pattern` returns all three. `postpack` deletes the copy, so a
+    checkout never serves a stale catalog over `patterns/`.
+    *Alternatives:* (a) copy during `build` — every local build would then
+    shadow live contract edits, including under `MCP_DEV=1`; (b) commit the
+    copy — a second source of truth for contracts. `prepack` repeats
+    `prepublishOnly` because `npm pack` does not run the latter.
+
 The 19-case scorecard (`npm run eval`, wired into `npm run check`) is the
 regression harness for all of the above: 100% at ship.
 

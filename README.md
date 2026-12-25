@@ -7,6 +7,21 @@ the artifact: each pattern ships as a machine-readable
 generated from that contract plus prose (`doc.mdx`), and reference
 implementations that trace their compliance constraint-by-constraint.
 
+## Install
+
+The MCP server runs over stdio and needs Node 20+.
+
+```bash
+npx -y agent-ux-contracts-mcp                                        # any MCP client
+claude mcp add agent-ux-contracts -- npx -y agent-ux-contracts-mcp   # Claude Code
+```
+
+Cursor, in `.cursor/mcp.json`:
+
+```json
+{ "mcpServers": { "agent-ux-contracts": { "command": "npx", "args": ["-y", "agent-ux-contracts-mcp"] } } }
+```
+
 ## Patterns (v1)
 
 | Pattern | Category | One-liner |
