@@ -420,6 +420,73 @@ Approved design, adjusted where implementation proved a decision wrong:
     *Not changed:* no field was removed or renamed, and no output schema
     changed; `advisory` already existed and error context is free-form.
 
+19. **The low-confidence advisory accounts for a cautioned top result
+    (proposed 2026-12-18, approved and implemented 2026-12-21).** Found by
+    the `know-when-not-to` re-run
+    (`docs/journeys/runs/2026-12-15-know-when-not-to.md`, finding 1).
+    `ask permission before a read-only operation` returns approval-gate
+    first with the correct read-only caution, but its score (0.25) is under
+    `LOW_CONFIDENCE`, so the same response says *"The need may be outside
+    this catalog — check the category map in nearest before adopting a
+    result."* One message says "this is the pattern, and it excludes your
+    case"; the other says "this may not be the pattern at all". The second
+    also reads as permission to adopt after a look at the map.
+    *Measured first,* in-process against `main` at `4bc02b6`, over the 75
+    distinct queries in `evals/cases.ts` plus the journey's five. The
+    weak-results advisory fires on 20. On 11 of them the top result carries
+    a caution, and all 11 are on-catalog queries describing that pattern's
+    own exclusion: 10 `excl-*` cases (of 34) and the journey query. No
+    response had a caution only on a lower-ranked result. The other 9 have
+    no caution and are left alone by this amendment: true off-catalog
+    grazes such as `kubernetes ingress timeout misconfiguration` and
+    `voice input waveform`, and weak on-topic matches.
+    *Then the counter-case.* 15 off-catalog queries were written to reuse
+    exclusion vocabulary, before their results were looked at (Kubernetes
+    retries, a Postgres read-only replica, a CI build cache, a cron job, a
+    signup-form library, and so on). On 10 of them the top result is both
+    below `LOW_CONFIDENCE` and cautioned, scoring 0.15 to 0.34. On-catalog
+    exclusion queries score 0.13 to 0.32. So a cautioned weak top result is
+    sometimes "the pattern exists and excludes you" and sometimes "the
+    need is outside the catalog", and neither the score nor the caution can
+    tell them apart. In both cases the agent should not adopt the top
+    result as it stands.
+    *Decision.* When `results[0]` carries a caution and its score
+    is under `LOW_CONFIDENCE`, the advisory says so instead of the generic
+    text: *"Low confidence (score 0.25), and the top
+    result's own don't-use-when matches your query — see its caution.
+    Either that pattern excludes your case or the need is outside this
+    catalog; the score cannot tell which. In both cases do not adopt it as
+    it stands. If you still need a pattern, check the category map in
+    nearest."* `nearest` still rides along. Nothing else changes: same
+    fields, same scores, same ranking, same caution rule, and the generic
+    advisory is unchanged when the top result has no caution.
+    *Alternatives:* (a) drop the advisory when the top result is cautioned —
+    the fix the journey report proposed first. Rejected on the counter-case:
+    10 of 15 off-catalog probes would lose their only off-catalog signal.
+    (b) Lower `LOW_CONFIDENCE` or boost cautioned scores — the two
+    populations overlap (0.13–0.32 against 0.15–0.34), so no threshold
+    separates them, and a boost is a ranking hack. (c) Leave it — the agent
+    reconciles two messages on its own, and the current text implies
+    adopting is fine after a look at the map; the journey recorded this as
+    friction. (d) Suppress the caution on weak results — the caution is
+    correct in both populations, and it carries the reason not to build.
+    *Why this:* the change is wording only. It keeps both true signals and
+    states the one action they share.
+    *Gate:* the `advisory` eval kind takes an optional `mentions` string
+    (as `caution_only` has `quotes`). Two cases expect the cautioned
+    wording: `advisory-cautioned-on-catalog` (`ask permission before a
+    read-only operation`) and `advisory-cautioned-off-catalog`
+    (`kubernetes jobs retried automatically in the background with no user
+    decision`). `off-topic-graze` now pins the generic wording. Both new
+    cases failed before the change. `test/search.test.ts` covers the three
+    branches: weak and cautioned, weak and uncautioned, and strong and
+    cautioned (no advisory). No contract changes, and no change to the
+    output schema.
+    *Result,* re-measured on the same queries: every weak, cautioned top
+    result gets the cautioned wording (12 of the 76 eval and journey
+    queries, 10 of the 15 off-catalog probes). None still gets the generic
+    text, and every advisory keeps the off-catalog reading.
+
 21. **The npm package carries its own copy of the catalog (2026-12-25).** The
     root lookup is `AGENT_UX_CONTRACTS_ROOT`, then `catalog/` beside `dist/`,
     then the repo root. `scripts/bundle-catalog.mjs` copies only the files the

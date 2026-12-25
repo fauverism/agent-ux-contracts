@@ -468,13 +468,25 @@ export function searchPatterns(
   // shared only a sliver of vocabulary with the catalog, and the honest
   // reading is "possibly off-catalog", not "here's your answer". The
   // category map rides along so the consumer can reorient.
+  //
+  // A cautioned top result changes what the honest reading is. Describing a
+  // pattern's exclusion scores low by nature, so the generic text would
+  // contradict a correct caution; but off-catalog queries that reuse
+  // exclusion wording also land here, and neither the score nor the caution
+  // separates the two. Say both readings and the action they share
+  // (DESIGN.md amendment 19).
   if (results.length > 0) {
+    const score = Math.round(results[0].score * 100) / 100;
     return {
       results,
-      advisory:
-        `Low confidence: the best result covered only a small fraction of your query ` +
-        `(score ${Math.round(results[0].score * 100) / 100}). The need may be outside this ` +
-        `catalog — check the category map in nearest before adopting a result.`,
+      advisory: results[0].caution
+        ? `Low confidence (score ${score}), and the top result's own don't-use-when matches ` +
+          `your query — see its caution. Either that pattern excludes your case or the need ` +
+          `is outside this catalog; the score cannot tell which. In both cases do not adopt ` +
+          `it as it stands. If you still need a pattern, check the category map in nearest.`
+        : `Low confidence: the best result covered only a small fraction of your query ` +
+          `(score ${score}). The need may be outside this catalog — check the category map ` +
+          `in nearest before adopting a result.`,
       nearest: { categories, suggestions: [] },
     };
   }
