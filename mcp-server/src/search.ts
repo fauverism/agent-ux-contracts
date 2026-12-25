@@ -117,8 +117,13 @@ function tokenize(query: string): string[] {
 const excerpt = (text: string, max = 90): string =>
   text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 
-/** Deterministic rationale templates per matched field (DESIGN.md §3). */
-function rationaleFor(key: string, value: string): string {
+/**
+ * Deterministic rationale templates per matched field (DESIGN.md §3).
+ * `doc` and `cautioned` matter only for exclusion text: the rationale may
+ * point at a caution only when the result carries one, and a guidance.dont
+ * line is implementation advice, not a don't-use-when (amendment 20).
+ */
+function rationaleFor(key: string, value: string, doc: CorpusDoc, cautioned: boolean): string {
   switch (key) {
     case 'id':
     case 'name':
@@ -136,7 +141,10 @@ function rationaleFor(key: string, value: string): string {
     case 'anatomyText':
       return `Matched anatomy: "${excerpt(value)}"`;
     case 'dontText':
-      return `Query matches this pattern's don't-use-when — see caution.`;
+      if (cautioned) return `Query matches this pattern's don't-use-when — see caution.`;
+      return doc.pattern.contract.dontUseWhen.includes(value)
+        ? `Weak match: the query's words appear only in this pattern's don't-use-when, not enough to raise a caution.`
+        : `Weak match: the query's words appear only in this pattern's implementation advice.`;
     default:
       return `Matched "${excerpt(value)}"`;
   }
@@ -311,7 +319,7 @@ export class LexicalSearchProvider implements SearchProvider {
         scored.push({
           pattern: doc.pattern,
           score,
-          rationale: rationaleFor(top.field, top.value),
+          rationale: rationaleFor(top.field, top.value, doc, caution !== undefined),
           caution,
         });
       }
@@ -353,10 +361,6 @@ export class LexicalSearchProvider implements SearchProvider {
     const top = [...matches].sort(
       (a, b) => FIELD_PRIORITY.indexOf(a.key ?? '') - FIELD_PRIORITY.indexOf(b.key ?? ''),
     )[0];
-    const rationale = top
-      ? rationaleFor(top.key ?? '', String(top.value ?? ''))
-      : `Fuzzy match on "${doc.name}".`;
-
     // Same provenance rule as pass 1: only genuine dontUseWhen entries
     // warrant a caution, and not when the query also matched the pattern's
     // identity fields.
@@ -369,6 +373,9 @@ export class LexicalSearchProvider implements SearchProvider {
     const caution = dontMatch
       ? `Your query matches this pattern's don't-use-when: "${excerpt(String(dontMatch.value ?? ''))}" — it may explicitly exclude your case.`
       : undefined;
+    const rationale = top
+      ? rationaleFor(top.key ?? '', String(top.value ?? ''), doc, caution !== undefined)
+      : `Fuzzy match on "${doc.name}".`;
 
     return { pattern: doc.pattern, score, rationale, caution };
   }

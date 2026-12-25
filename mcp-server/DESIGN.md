@@ -487,6 +487,77 @@ Approved design, adjusted where implementation proved a decision wrong:
     queries, 10 of the 15 off-catalog probes). None still gets the generic
     text, and every advisory keeps the off-catalog reading.
 
+20. **A rationale points at a caution only when there is one (proposed
+    and approved 2026-12-21, implemented the same day).** Found by the
+    `know-when-not-to` re-run
+    (`docs/journeys/runs/2026-12-15-know-when-not-to.md`, finding 2).
+    `rationaleFor` turns a result whose best-ranked field is exclusion text
+    into *"Query matches this pattern's don't-use-when — see caution."*
+    `dontText` has the lowest weight, so that field is chosen only when
+    every query word that matched the pattern landed in its don't text. The
+    template predates amendment 17: then, an exclusion hit nearly always
+    drew a caution. Since 17, a caution needs at least two pointing words
+    of enough rarity, so the template now mostly points at nothing.
+    `dontText` also merges two sources: `dontUseWhen` entries and
+    `guidance.dont` lines. The second never produces a caution (amendment
+    12), and is not a don't-use-when.
+    *Measured first,* in-process on this branch (amendment 19 applied), over
+    91 distinct queries: the eval cases, eight journey and ad-hoc queries,
+    and amendment 19's 15 off-catalog probes. They returned 407 results.
+    52 rationales say "see caution". 5 of those carry a caution. 47 do not,
+    spread over 34 of the 91 queries. None of the 47 ranks first; all are
+    tail results scoring 0.016 to 0.116. 39 come from a `dontUseWhen`
+    entry that fell below the caution rule, and 8 from `guidance.dont`
+    lines. (The proposal said 44 and 3, from an approximate word match. The
+    implementation knows each result's source exactly, and gives 39 and
+    8.) The journey's `gate a trivially reversible low-stakes action` is
+    typical: prompt-composer, confidence-indicator, error-recovery and
+    interruption-cancel each say "see caution", and none has one.
+    *Decision.* The `dontText` rationale depends on the result,
+    not just the field:
+    - a caution fired: unchanged, *"Query matches this pattern's
+      don't-use-when — see caution."*;
+    - the text is a `dontUseWhen` entry and no caution fired: *"Weak match:
+      the query's words appear only in this pattern's don't-use-when, not
+      enough to raise a caution."*;
+    - the text is a `guidance.dont` line: *"Weak match: the query's words
+      appear only in this pattern's implementation advice."*
+    The same rule applies in the fuzzy pass, which uses the same template.
+    Nothing else changes: same results, same order, same scores, same
+    caution rule, same fields. §3's rule that the rationale comes from the
+    top-scoring field still holds; only that field's sentence changes.
+    *Alternatives:* (a) quote the exclusion in the rationale ("Matched
+    don't-use-when: '…'"), as other fields quote their text. Rejected: an
+    exclusion quoted outside `caution` reads as a caution, which is the
+    provenance confusion amendment 12 removed. (b) Drop results whose only
+    hits are exclusion text and draw no caution. It would remove all 47,
+    none of them a top result, but it changes the result set: that is a
+    ranking decision, larger than this finding, and it changes which
+    advisory branch some queries reach. It can be proposed on its own with
+    these numbers. (c) Fall back to the next-best field: by construction
+    there is none. (d) Leave it: 47 false pointers teach agents that "see
+    caution" means nothing, which also weakens it on the 5 results where it
+    is true.
+    *Why this:* the wording change is small, and the field never claims
+    what the response does not contain. The new sentences also say what
+    the match is: weak, and from text that is not about what the pattern
+    is for.
+    *Gate:* a unit test in `test/search.test.ts` runs every query in
+    `evals/cases.ts` and fails on any result whose rationale says "see
+    caution" without a `caution`. Three more pin one result per branch, all
+    from the measured set: error-recovery for `requests are retried
+    automatically in the background and the user never has to decide
+    anything` (cautioned), prompt-composer for `gate a trivially reversible
+    low-stakes action` (weak `dontUseWhen`), and interruption-cancel for
+    `reversible action` (`guidance.dont`: "cancel is the safe action").
+    Three of the four failed before the change; the cautioned one is the
+    regression guard. No eval kind, contract, or schema changes.
+    *Result,* comparing old and new code over the same 91 queries: no
+    response differs in anything but rationale text (results, order,
+    scores, cautions, advisories, `nearest` are identical). Exactly the 47
+    dangling rationales changed. "See caution" now appears on 5 results,
+    all of which carry a caution.
+
 21. **The npm package carries its own copy of the catalog (2026-12-25).** The
     root lookup is `AGENT_UX_CONTRACTS_ROOT`, then `catalog/` beside `dist/`,
     then the repo root. `scripts/bundle-catalog.mjs` copies only the files the
