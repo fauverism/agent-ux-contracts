@@ -1,6 +1,5 @@
 {
   "name": "agent-ux-contracts-mcp",
-  "private": true,
   "license": "MIT",
   "type": "module",
   "version": "0.1.0",
@@ -8,6 +7,32 @@
   "engines": {
     "node": ">=20"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fauverism/agent-ux-contracts.git",
+    "directory": "mcp-server"
+  },
+  "homepage": "https://ai-ux-patterns-tan.vercel.app",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai",
+    "ux",
+    "ux-patterns",
+    "design-system",
+    "accessibility",
+    "agents",
+    "claude",
+    "cursor"
+  ],
+  "bin": {
+    "agent-ux-contracts-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "catalog"
+  ],
   "scripts": {
     "test": "node --import tsx --test \"test/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json",
@@ -15,14 +40,18 @@
     "start": "node dist/index.js",
     "dev": "MCP_DEV=1 tsx src/index.ts",
     "eval": "tsx evals/run.ts",
-    "check": "npm test && npm run typecheck && npm run eval"
+    "check": "npm test && npm run typecheck && npm run eval",
+    "bundle": "npm run build && node scripts/bundle-catalog.mjs",
+    "prepublishOnly": "npm run bundle",
+    "prepack": "npm run bundle",
+    "postpack": "node scripts/bundle-catalog.mjs --clean"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "fuse.js": "^7.1.0",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^25.9.2",

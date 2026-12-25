@@ -4,10 +4,9 @@ export const SITE_URL = 'https://ai-ux-patterns-tan.vercel.app';
 export const REPO = 'https://github.com/fauverism/agent-ux-contracts';
 export const EMAIL = 'robertfauver@gmail.com';
 
-/* Buttondown embed endpoint — a plain form POST, no JS. The username must
-   exist at buttondown.com before launch; swap here if it's claimed under
-   a different name. */
-export const BUTTONDOWN_USERNAME = 'agent-ux-contracts';
+/* Buttondown embed endpoint — a plain form POST, no JS. One list for everything
+   Robert makes; robertfauver.com is the parent site. */
+export const BUTTONDOWN_USERNAME = 'fauver';
 export const SUBSCRIBE_ACTION = `https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}`;
 
 /* "Found a problem?" — lands on a pre-filled issue so reports arrive with
