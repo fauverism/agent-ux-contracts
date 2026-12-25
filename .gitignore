@@ -158,3 +158,6 @@ mcp-server/.scaffold-tmp/
 site/test-results/
 site/playwright-report/
 site/captures/
+
+# Catalog copy bundled into the npm package at pack time
+mcp-server/catalog/
