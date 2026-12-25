@@ -29,10 +29,12 @@ export function SubscribeBlock({ id = 'subscribe' }: { id?: string }) {
           placeholder="you@work.dev"
         />
         <input type="hidden" name="embed" value="1" />
-        <button type="submit">Get new patterns</button>
+        <input type="hidden" name="metadata__source" value="agent-ux-contracts" />
+        <button type="submit">Subscribe</button>
       </form>
       <p className="subscribe-micro">
-        One email when a new pattern ships. No streak emojis.
+        Robert Fauver&rsquo;s monthly email: new patterns and everything else he makes.{' '}
+        <a href="https://www.robertfauver.com/privacy">How your address is used</a>.
       </p>
     </section>
   );
