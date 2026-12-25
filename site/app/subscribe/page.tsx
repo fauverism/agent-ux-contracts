@@ -6,7 +6,7 @@ import { SubscribeBlock } from '@/components/SubscribeBlock';
 export const metadata: Metadata = {
   title: 'Subscribe',
   description:
-    'One email when a new pattern ships — contract, tests, implementations. Or take the RSS feed.',
+    'One email a month from Robert Fauver: new patterns and everything else he makes. Or take the RSS feed.',
 };
 
 export default function Subscribe() {
@@ -15,10 +15,9 @@ export default function Subscribe() {
       <Prose>
         <h1>Subscribe</h1>
         <p>
-          The catalog grows slowly on purpose. When a new pattern lands —
-          contract, tests, reference implementations — you get one email
-          saying what it is and why it exists. That&rsquo;s the whole deal:
-          no digest, no roundup, nothing weekly.
+          This is Robert Fauver&rsquo;s monthly email. It covers new patterns here
+          and everything else he makes: essays, tools and side projects. One
+          email a month.
         </p>
       </Prose>
       <SubscribeBlock id="subscribe-page" />
