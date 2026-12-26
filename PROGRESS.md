@@ -1,6 +1,6 @@
 # Progress: agent-ux-contracts
 
-**Last updated:** 2026-12-21  
+**Last updated:** 2026-12-26  
 **Status:** v1 is built and the gate is green; it is not launched. 10/10 patterns at production standard, MCP server with 2 tools, static site with live demos. Open launch blockers and owner decisions are tracked in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). For current test and eval counts run `npm run check`; the counts in the dated entries below are historical.
 
 ## Log since the 2026-06-12 snapshot
@@ -21,6 +21,8 @@ Entries below this section were written on or before 2026-06-12 and are kept as 
 - **2026-12-21** — Implemented amendment 19 after owner approval. When the top search result is weak and cautioned, the low-confidence advisory now says that either the pattern excludes the case or the need is outside the catalog, and that the result should not be adopted as it stands. It no longer contradicts the caution. Other advisories are unchanged. The `advisory` eval kind takes an optional `mentions`, two eval cases and three unit tests were added, and `off-topic-graze` pins the generic wording.
 - **2026-12-21 (later)** — Proposed `mcp-server/DESIGN.md` amendment 20 (not implemented; awaiting owner review). A search rationale would say "see caution" only when the result carries one; weak matches on exclusion text or implementation advice would say so instead. This came from finding 2 of the `know-when-not-to` re-run. The pointer was false on 47 of 52 results that showed it.
 - **2026-12-21 (later still)** — Implemented amendment 20 after owner approval. A search result's rationale says "see caution" only when the result carries a caution. Weak matches on exclusion text or implementation advice now say which, and nothing but rationale text changed (checked by comparing old and new code over 91 queries). An invariant test runs every eval query, plus one test per branch.
+- **2026-12-25** — The MCP server is publishable to npm as `agent-ux-contracts-mcp`. The package carries its own copy of the catalog, and the server looks for its root in `AGENT_UX_CONTRACTS_ROOT`, then the bundled `catalog/`, then the repo (`mcp-server/DESIGN.md` amendment 21). The server moved to zod 4. Not yet published: the registry returns 404 for the name. The subscribe form now points at the monthly email list. Amendments 19 and 20 merged the same day, with a DESIGN.md conflict against amendment 21 resolved by keeping all three in order.
+- **2026-12-26** — Drift check (`/drift-check fix`). Gate green. Corrected: a stale scorecard count in DESIGN.md, the gate description in this file, a path in AGENTS.md, `know-when-not-to` filed under the wrong heading in the journeys README, and NORTH-STAR gaps 1, 3 and 4 (site live, package publishable but unpublished, subscribe list claimed). Reported, not changed: the license and distribution decisions in NORTH-STAR, which read as open but were made, and two journeys that still cite the license gap.
 
 ## What's Done
 
@@ -31,7 +33,7 @@ Entries below this section were written on or before 2026-06-12 and are kept as 
 - **[patterns/TEMPLATE.md](patterns/TEMPLATE.md)** — Mechanical authoring procedure. 6 steps: scaffold, write contract (with testability rules), implement React + vanilla, write tests, fill COMPLIANCE mappings, write docs. Checklist-based; every step has a clear gate.
 - **Test infrastructure:** node:test + tsx loader + global-jsdom setup ([scripts/setup-dom.mjs](scripts/setup-dom.mjs)) + @testing-library/react + axe-core. Wired into `npm test` to glob `patterns/**/*.test.{tsx,mjs}`.
 - **[npm run new-pattern](scripts/new-pattern.mjs)** — Scaffolds a pattern with skeleton contract, stubs, and COMPLIANCE templates. Skeleton intentionally fails validation until completed (validator-as-checklist).
-- **[npm run check](package.json)** — Gate before merge: `npm test && npm run validate && npm run typecheck`. All three currently 100% passing.
+- **[npm run check](package.json)** — Gate before merge. The stages are listed in [AGENTS.md](AGENTS.md); run it for current counts.
 
 ### Patterns at Production Standard (TEMPLATE.md)
 
@@ -173,8 +175,8 @@ The live list is the gaps table in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). As 
 
 1. ~~**Get the site live.**~~ Done 2026-12-17: production at `https://ai-ux-patterns-tan.vercel.app` (Vercel project `ai-ux-patterns`, deploys from `main`); `SITE_URL` updated. An owned domain is still an open decision.
 2. **License: MIT** (decided 2026-11-26; LICENSE.md and package.json fields updated).
-3. **Claim the Buttondown username** (`agent-ux-contracts`) or swap the constant in [site/lib/site.ts](site/lib/site.ts).
-4. **Decide distribution** for the MCP server (clone-and-build, npm, or hosted).
+3. ~~**Claim the Buttondown username.**~~ Done 2026-12-25: the subscribe form posts to the `fauver` list (`BUTTONDOWN_USERNAME` in [site/lib/site.ts](site/lib/site.ts)).
+4. **Publish the MCP server to npm.** The package is publishable since 2026-12-25 (`agent-ux-contracts-mcp`, amendment 21 in [mcp-server/DESIGN.md](mcp-server/DESIGN.md)) but not yet on the registry, and the READMEs already show the `npx` install line.
 5. **Record the 90-second demo** — script is final in [mcp-server/DEMO.md](mcp-server/DEMO.md).
 6. **Index filters/search** — only if the catalog grows past comfortable scanning.
 
