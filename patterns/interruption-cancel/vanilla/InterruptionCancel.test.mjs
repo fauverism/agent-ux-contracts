@@ -1,7 +1,12 @@
-import { test, beforeEach, afterEach } from 'node:test';
+import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import axe from 'axe-core';
-import { InterruptionCancel, RACE_DISCLOSURE, WORK_ANNOUNCEMENTS } from './InterruptionCancel.js';
+import {
+  InterruptionCancel,
+  RACE_DISCLOSURE,
+  TAKEOVER_TEXT,
+  WORK_ANNOUNCEMENTS,
+} from './InterruptionCancel.js';
 
 let host;
 
@@ -287,4 +292,244 @@ test('axe: no WCAG A/AA violations while running, pending, cancelled, and comple
     const result = await axe.run(host, AXE_OPTIONS);
     assert.deepEqual(result.violations.map((v) => v.id), [], `${phase}: axe violations`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// Takeover: the user's own input on a shared surface wins (contract 0.2.0).
+//
+// jsdom cannot create trusted events, so these tests pass an isAgentEvent
+// predicate that treats only events marked `__agent` as the agent's. The
+// default predicate (untrusted = agent) is exercised by agent-input-ignored.
+// ---------------------------------------------------------------------------
+
+const onlyMarkedEventsAreAgent = (event) => event.__agent === true;
+
+const withSurface = (options = {}) => {
+  const surface = document.createElement('div');
+  surface.setAttribute('role', 'group');
+  surface.setAttribute('aria-label', 'Workspace: drafting 7 emails');
+  const field = document.createElement('textarea');
+  field.setAttribute('aria-label', 'Email draft');
+  surface.append(field);
+  host.append(surface);
+  const ic = mounted({ surface, isAgentEvent: onlyMarkedEventsAreAgent, ...options });
+  ic.start();
+  return { ic, surface, field };
+};
+
+const toggleBtn = () => host.querySelector('.interruption-cancel__control-toggle');
+const indicator = () => host.querySelector('.interruption-cancel__control');
+const fire = (el, type, init = {}) => {
+  const Ctor =
+    type.startsWith('pointer') && typeof PointerEvent === 'function'
+      ? PointerEvent
+      : type.startsWith('key')
+        ? KeyboardEvent
+        : type === 'wheel'
+          ? WheelEvent
+          : Event;
+  el.dispatchEvent(new Ctor(type, { bubbles: true, cancelable: true, ...init }));
+};
+
+test('input-preempts: each discrete input on the surface yields before the next agent action', () => {
+  for (const [type, init] of [
+    ['pointerdown', {}],
+    ['keydown', { key: 'a' }],
+    ['wheel', {}],
+    ['touchstart', {}],
+  ]) {
+    let yields = 0;
+    const { ic, field, surface } = withSurface({ onYield: () => (yields += 1) });
+    assert.equal(ic.dispatchAgentAction(() => {}), true, 'gate open while running');
+
+    fire(field, type, init);
+
+    let ran = false;
+    assert.equal(ic.dispatchAgentAction(() => (ran = true)), false, type);
+    assert.equal(ran, false, 'the next agent action does not run');
+    assert.equal(ic.getPhase(), 'yielded');
+    assert.equal(yields, 1);
+    ic.destroy();
+    surface.remove();
+  }
+});
+
+test('no-actions-while-yielded: actions submitted while yielded never run', () => {
+  const { ic } = withSurface();
+  toggleBtn().click();
+  assert.equal(ic.getPhase(), 'yielded');
+  let ran = 0;
+  const results = [1, 2, 3].map(() => ic.dispatchAgentAction(() => (ran += 1)));
+  assert.deepEqual(results, [false, false, false]);
+  assert.equal(ran, 0);
+});
+
+test('explicit-handback: idle time never resumes; only Hand back does', () => {
+  const handbacks = [];
+  const { ic, field } = withSurface({ onHandBack: (info) => handbacks.push(info) });
+  fire(field, 'pointerdown');
+  mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  try {
+    mock.timers.tick(10 * 60 * 1000);
+  } finally {
+    mock.timers.reset();
+  }
+  assert.equal(ic.getPhase(), 'yielded', 'ten idle minutes leave the user in control');
+  assert.equal(handbacks.length, 0);
+  toggleBtn().click();
+  assert.equal(ic.getPhase(), 'running');
+  assert.equal(handbacks.length, 1);
+});
+
+test('agent-input-ignored: with the default predicate, untrusted (agent) events do not yield', () => {
+  const { ic, field } = withSurface({ isAgentEvent: undefined });
+  fire(field, 'pointerdown');
+  fire(field, 'keydown', { key: 'a' });
+  fire(field, 'wheel');
+  fire(field, 'touchstart');
+  fire(field, 'pointermove', { clientX: 0, clientY: 0 });
+  fire(field, 'pointermove', { clientX: 400, clientY: 400 });
+  assert.equal(ic.getPhase(), 'running');
+  assert.equal(ic.dispatchAgentAction(() => {}), true);
+});
+
+test("agent-input-ignored: events the host marks as the agent's do not yield", () => {
+  const { ic, field } = withSurface();
+  const agentClick = new Event('pointerdown', { bubbles: true });
+  agentClick.__agent = true;
+  field.dispatchEvent(agentClick);
+  assert.equal(ic.getPhase(), 'running');
+});
+
+test('in-flight-disclosed: the action in progress at the yield is named with how it ended', () => {
+  const { ic, field } = withSurface();
+  ic.setInFlight('Typing the subject line');
+  fire(field, 'pointerdown');
+  const note = () => q('.interruption-cancel__in-flight');
+  assert.equal(note().hidden, false);
+  assert.equal(note().textContent, `${TAKEOVER_TEXT.inFlight.pending}: Typing the subject line.`);
+  ic.settleInFlight('partial');
+  assert.match(note().textContent, /Typing the subject line/);
+  assert.match(note().textContent, /partial/i);
+  assert.equal(note().dataset.inFlight, 'partial');
+});
+
+test('in-flight-disclosed: an action that settled before the yield is not reported', () => {
+  const { ic, field } = withSurface();
+  ic.setInFlight('Typing the subject line');
+  ic.settleInFlight('finished');
+  fire(field, 'pointerdown');
+  assert.equal(q('.interruption-cancel__in-flight').hidden, true);
+});
+
+test('control-indicator-updates: the indicator names who has control across yield and handback', () => {
+  const { field } = withSurface();
+  assert.equal(indicator().textContent, TAKEOVER_TEXT.agentHasControl);
+  fire(field, 'pointerdown');
+  assert.equal(indicator().textContent, TAKEOVER_TEXT.userHasControl);
+  toggleBtn().click();
+  assert.equal(indicator().textContent, TAKEOVER_TEXT.agentHasControl);
+});
+
+test('yield-announced: the live region announces the yield and the handback', () => {
+  const { field } = withSurface();
+  assert.equal(liveRegion().textContent, '');
+  fire(field, 'pointerdown');
+  assert.equal(liveRegion().textContent, TAKEOVER_TEXT.yielded('drafting 7 emails'));
+  toggleBtn().click();
+  assert.equal(liveRegion().textContent, TAKEOVER_TEXT.resumed('drafting 7 emails'));
+});
+
+test('take-control-reachable: a native button outside the surface, named for the work, yields', () => {
+  const { ic, surface } = withSurface();
+  const btn = toggleBtn();
+  assert.equal(btn.tagName, 'BUTTON');
+  assert.equal(btn.type, 'button');
+  assert.equal(btn.hidden, false);
+  assert.equal(surface.contains(btn), false, 'not inside the surface');
+  assert.equal(btn.getAttribute('aria-label'), 'Take control: drafting 7 emails');
+  btn.focus();
+  btn.click();
+  assert.equal(ic.getPhase(), 'yielded');
+  assert.equal(document.activeElement, btn, 'same element, new name: focus stays');
+  assert.equal(btn.getAttribute('aria-label'), 'Hand back: drafting 7 emails');
+});
+
+test('pointer-move-threshold: a small movement stays running; a real one yields', () => {
+  const { ic, field } = withSurface();
+  fire(field, 'pointermove', { clientX: 100, clientY: 100 });
+  fire(field, 'pointermove', { clientX: 103, clientY: 100 });
+  assert.equal(ic.getPhase(), 'running', '3px is a bump, not intent');
+  fire(field, 'pointermove', { clientX: 124, clientY: 100 });
+  assert.equal(ic.getPhase(), 'yielded', '24px is intent');
+});
+
+test('resume-rereads-surface: handback tells the host to resync', () => {
+  const handbacks = [];
+  withSurface({ onHandBack: (info) => handbacks.push(info) });
+  toggleBtn().click();
+  toggleBtn().click();
+  assert.deepEqual(handbacks, [{ resync: true }]);
+});
+
+test('escape-cancels: Escape on the shared surface takes control instead of cancelling', () => {
+  let cancels = 0;
+  const surface = document.createElement('div');
+  const field = document.createElement('textarea');
+  field.setAttribute('aria-label', 'Email draft');
+  surface.append(field);
+  const ic = mounted({
+    surface,
+    isAgentEvent: onlyMarkedEventsAreAgent,
+    onCancel: () => (cancels += 1),
+  });
+  // A surface inside the component: its Escape must still not cancel.
+  q('.interruption-cancel').append(surface);
+  ic.start();
+  fire(field, 'keydown', { key: 'Escape' });
+  assert.equal(ic.getPhase(), 'yielded');
+  assert.equal(cancels, 0);
+});
+
+test('takeover: yielding never moves focus away from where the user put it', () => {
+  const { ic, field } = withSurface();
+  field.focus();
+  fire(field, 'keydown', { key: 'a' });
+  assert.equal(ic.getPhase(), 'yielded');
+  assert.equal(document.activeElement, field);
+});
+
+test('takeover: cancel while yielded goes to cancel-requested with one callback', () => {
+  let cancels = 0;
+  const { ic } = withSurface({ onCancel: () => (cancels += 1) });
+  toggleBtn().click();
+  cancelBtn().click();
+  assert.equal(ic.getPhase(), 'cancel-requested');
+  assert.equal(cancels, 1);
+  assert.equal(toggleBtn().hidden, true, 'no takeover controls once cancelling');
+});
+
+test('takeover: the host finishing while the user has control settles to completed', () => {
+  const { ic, field } = withSurface();
+  fire(field, 'pointerdown');
+  ic.finish();
+  assert.equal(ic.getPhase(), 'completed');
+  assert.equal(liveRegion().textContent, WORK_ANNOUNCEMENTS.completed);
+});
+
+test('takeover: destroy removes the surface listeners', () => {
+  const { ic, field } = withSurface();
+  ic.destroy();
+  fire(field, 'pointerdown');
+  assert.equal(ic.getPhase(), 'running');
+});
+
+test('axe: no WCAG A/AA violations with a shared surface, running and yielded', async () => {
+  const { ic, field } = withSurface();
+  ic.setInFlight('Typing');
+  let results = await axe.run(host, AXE_OPTIONS);
+  assert.deepEqual(results.violations.map((v) => v.id), [], 'running');
+  fire(field, 'pointerdown');
+  results = await axe.run(host, AXE_OPTIONS);
+  assert.deepEqual(results.violations.map((v) => v.id), [], 'yielded');
 });

@@ -185,6 +185,16 @@ export const CASES: EvalCase[] = [
     query: 'add a cancel button that actually stops the in-flight request',
     expect: { kind: 'top1', id: 'interruption-cancel' },
   },
+  {
+    name: 'take-over-from-agent',
+    query: 'let the user take over from a computer-use agent and hand back control later',
+    expect: { kind: 'top1', id: 'interruption-cancel' },
+  },
+  {
+    name: 'user-input-wins',
+    query: 'user input wins when someone grabs the mouse while the agent is clicking',
+    expect: { kind: 'topN', id: 'interruption-cancel', n: 2 },
+  },
 
   // --- guardrails ---
   {

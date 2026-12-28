@@ -25,6 +25,31 @@ dialog is another side effect landing), and the cancel control's accessible
 name carries the work it governs, because "button, Cancel" in a page of
 controls tells a screen reader user nothing.
 
+## When the user grabs the controls
+
+Computer-use and browser agents add a second way to interrupt: the user
+reaches for the same mouse, keyboard or document the agent is driving. The
+shipped agents disagree about what that means. OpenAI's Skydive says it
+"will always prioritize user inputs over agent inputs"; Google's Antigravity
+documents that clicking inside an agent-controlled tab doesn't abort the
+run. This contract sides with the human: their input on the shared surface
+is the newest, best-informed instruction, so it wins at once.
+
+Winning has to mean something. The component closes the agent's action gate
+in the same tick as the input, so the next queued click never lands. It says
+who has control in words, because a cursor change is invisible to a screen
+reader and easy to miss for everyone else. And it names the action that was
+in flight — half a typed sentence is exactly the side effect the user
+grabbed the mouse to prevent.
+
+Two judgment calls. Resuming takes an explicit Hand back: idle time is not
+consent, and an agent that silently takes the pointer back when the user
+pauses to read reverses the decision they just made. And movement gets a
+dead zone while presses, keys, wheel and touch do not, so a bumped desk or a
+tremor doesn't stop the agent. Moving the mouse can't be the only way in
+either: screen reader and switch users often produce no events on the
+surface, so a Take control button sits outside it.
+
 ## Using the implementations
 
 ```tsx
@@ -43,6 +68,27 @@ const controller = useRef(new AbortController());
 />
 ```
 
+With a shared surface (takeover):
+
+```tsx
+const ic = useRef<InterruptionCancelHandle>(null);
+
+<InterruptionCancel
+  ref={ic}
+  workLabel="the email draft"
+  running={running}
+  surface={<textarea aria-label="Email draft" />}
+  inFlightAction={currentStep}       // e.g. 'Typing the subject line'
+  inFlightOutcome={stepOutcome}      // 'finished' | 'stopped' | 'partial'
+  onYield={() => agent.pause()}
+  onHandBack={({ resync }) => agent.resume({ reread: resync })}
+  onCancel={() => controller.current.abort()}
+/>
+
+// Every agent action goes through the gate:
+ic.current?.dispatchAgentAction(() => typeNextCharacter());
+```
+
 ```js
 import { InterruptionCancel } from './vanilla/InterruptionCancel.js';
 
@@ -57,6 +103,22 @@ ic.setProgress('Step 2 of 7');
 ic.finish({ completedWork: ['Email to Ana sent'], stoppedWork: ['Email to Ben'] });
 ```
 
+```js
+// Takeover: pass the element the agent drives.
+const ic = new InterruptionCancel({
+  workLabel: 'the email draft',
+  surface: document.querySelector('#draft'),
+  onYield: () => agent.pause(),
+  onHandBack: () => agent.resume({ reread: true }),
+  onCancel: () => controller.abort(),
+});
+ic.mount('#work');
+ic.start();
+ic.setInFlight('Typing the subject line');
+ic.dispatchAgentAction(() => typeNextCharacter()); // false once the user has control
+ic.settleInFlight('partial');
+```
+
 ## Agent notes
 
 Wire `onCancel` to a real abort mechanism before rendering the control — a
@@ -66,3 +128,11 @@ running. Report completed side effects in the outcome summary, and disclose
 the race when work finishes before the cancel lands. Pair with
 approval-gate for consent *before* side effects; this pattern is the
 emergency brake *during* them.
+
+With a shared surface, route every agent action through
+`dispatchAgentAction` and honour its `false`. Never resume on a timer; wait
+for `onHandBack`, then re-read the surface before acting. Never let the
+agent's own synthetic events count as user input — in a native host, tag
+them and pass `isAgentEvent`. Keep the Take control button outside the
+surface so keyboard and screen reader users have a way in that doesn't
+depend on the pointer.
