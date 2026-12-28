@@ -36,7 +36,7 @@ export const PLAIN_LANGUAGE: Record<string, PlainLanguageEntry> = {
       "Like asking a chef for a second plate to compare, instead of the first one getting thrown out the moment you ask. Trying a variation never silently deletes what you already had.",
   },
   'interruption-cancel': {
-    oneLiner: "The stop button actually stops things right away and tells you what did and didn't happen.",
+    oneLiner: "The stop button actually stops things right away, your own mouse or keyboard takes over the moment you touch it, and you hear what did and didn't happen.",
     explanation:
       "Like a washing machine's cancel button confirming the cycle stopped and telling you the load is half-rinsed — not a button that spins for ten more seconds and never says what got done.",
   },

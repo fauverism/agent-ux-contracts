@@ -26,7 +26,7 @@ Cursor, in `.cursor/mcp.json`:
 
 | Pattern | Category | One-liner |
 | --- | --- | --- |
-| [interruption-cancel](patterns/interruption-cancel/) | control | Cancel agent work with instant acknowledgment and an honest account of side effects |
+| [interruption-cancel](patterns/interruption-cancel/) | control | Cancel or take over agent work with instant acknowledgment and an honest account of side effects |
 | [prompt-composer](patterns/prompt-composer/) | input | Enter sends, Shift+Enter newlines, drafts survive, IME-safe |
 | [refusal-messaging](patterns/refusal-messaging/) | feedback | Refusals as responses: reason given, path forward, never error-styled |
 | [streaming-response](patterns/streaming-response/) | output | Progressive rendering that stays readable, interruptible, accessible |

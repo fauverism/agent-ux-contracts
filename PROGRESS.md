@@ -1,6 +1,6 @@
 # Progress: agent-ux-contracts
 
-**Last updated:** 2026-12-21  
+**Last updated:** 2026-12-28  
 **Status:** v1 is built and the gate is green; it is not launched. 10/10 patterns at production standard, MCP server with 2 tools, static site with live demos. Open launch blockers and owner decisions are tracked in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). For current test and eval counts run `npm run check`; the counts in the dated entries below are historical.
 
 ## Log since the 2026-06-12 snapshot
@@ -21,6 +21,8 @@ Entries below this section were written on or before 2026-06-12 and are kept as 
 - **2026-12-21** — Implemented amendment 19 after owner approval. When the top search result is weak and cautioned, the low-confidence advisory now says that either the pattern excludes the case or the need is outside the catalog, and that the result should not be adopted as it stands. It no longer contradicts the caution. Other advisories are unchanged. The `advisory` eval kind takes an optional `mentions`, two eval cases and three unit tests were added, and `off-topic-graze` pins the generic wording.
 - **2026-12-21 (later)** — Proposed `mcp-server/DESIGN.md` amendment 20 (not implemented; awaiting owner review). A search rationale would say "see caution" only when the result carries one; weak matches on exclusion text or implementation advice would say so instead. This came from finding 2 of the `know-when-not-to` re-run. The pointer was false on 47 of 52 results that showed it.
 - **2026-12-21 (later still)** — Implemented amendment 20 after owner approval. A search result's rationale says "see caution" only when the result carries a caution. Weak matches on exclusion text or implementation advice now say which, and nothing but rationale text changed (checked by comparing old and new code over 91 queries). An invariant test runs every eval query, plus one test per branch.
+
+- **2026-12-28** — `interruption-cancel` 0.2.0 (owner approved): takeover. When the agent drives a surface the user can also operate, the user's own pointer-down, key-down, wheel or touch on it yields control at once, and only an explicit Hand back resumes. New `yielded` state, three optional anatomy parts (control indicator, Take control and Hand back as one button) and ten constraints: eight MUST or MUST NOT (`input-preempts`, `no-actions-while-yielded`, `explicit-handback`, `agent-input-ignored`, `in-flight-disclosed`, `control-indicator-updates`, `yield-announced`, `take-control-reachable`) and two SHOULD (`pointer-move-threshold`, `resume-rereads-surface`). `escape-cancels` is now scoped off the shared surface. Both implementations, tests, COMPLIANCE traces, doc prose, the site demo, MCP compliance notes and two eval queries updated. Research behind it: OpenAI Skydive, Meta Muse, Gemini, ChatGPT agent, Antigravity and Claude computer use docs, read Dec 25, 2026. Open owner questions: the movement threshold, whether taking control should be neither approve nor deny on an open approval-gate, and rollback of partial typing.
 
 ## What's Done
 

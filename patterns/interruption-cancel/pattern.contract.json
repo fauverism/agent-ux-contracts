@@ -1,9 +1,9 @@
 {
   "$schema": "../../schema/pattern-contract.schema.json",
   "id": "interruption-cancel",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "name": "Interruption / Cancel",
-  "summary": "Cancel side-effectful agent work with immediate acknowledgment, an honest account of what already happened, and no silent continuation after the user says stop.",
+  "summary": "Cancel or take over side-effectful agent work with immediate acknowledgment, an honest account of what already happened, and no silent continuation after the user stops or steps in.",
   "status": "draft",
   "category": "control",
   "aliases": [
@@ -13,25 +13,35 @@
     "kill switch",
     "bail out",
     "stop the agent",
-    "halt agent work"
+    "halt agent work",
+    "take control",
+    "take over",
+    "hand back",
+    "user input wins",
+    "preempt the agent"
   ],
   "tags": [
     "agency",
     "side-effects",
     "long-running",
     "abort-controller",
-    "stop"
+    "stop",
+    "computer-use",
+    "shared-input",
+    "handoff"
   ],
-  "problem": "Agent work runs long and has side effects. A cancel affordance that is missing, slow to acknowledge, or dishonest about what already happened converts user control into theater: clicks appear ignored while the host aborts asynchronously, late tool results overwrite the cancelled state, and completed side effects vanish from view as if the work never ran.",
+  "problem": "Agent work runs long and has side effects. A cancel affordance that is missing, slow to acknowledge, or dishonest about what already happened converts user control into theater: clicks appear ignored while the host aborts asynchronously, late tool results overwrite the cancelled state, and completed side effects vanish from view as if the work never ran. When the agent drives a surface the user can also touch, the same failure returns as a fight over the cursor: the user grabs the mouse, the agent keeps clicking, and an idle moment silently hands control back.",
   "useWhen": [
     "Multi-step agent work runs long enough that users need a way out mid-flight",
     "The work has side effects the user may want to stop before they multiply",
-    "Cancellation maps to a real host mechanism (AbortController, job cancellation) that stops future work"
+    "Cancellation maps to a real host mechanism (AbortController, job cancellation) that stops future work",
+    "The agent drives a surface the user can also operate (a screen, a browser tab, a document) and the user may want to grab it mid-task"
   ],
   "dontUseWhen": [
     "The work is effectively instantaneous — it finishes instantly — and a cancel control could never be reached in time",
     "Only the rendering of a text stream needs stopping — streaming-response owns that case",
-    "Cancellation cannot actually stop anything — once the job starts the backend keeps running, and the control only hides the spinner; a fake cancel is worse than none"
+    "Cancellation cannot actually stop anything — once the job starts the backend keeps running, and the control only hides the spinner; a fake cancel is worse than none",
+    "Takeover only: the work happens where nobody can touch it, such as an isolated desktop session or a server-side worker"
   ],
   "anatomy": [
     {
@@ -53,6 +63,21 @@
       "id": "work-progress",
       "description": "Progress display for the running work that the cancel control governs.",
       "required": false
+    },
+    {
+      "id": "control-indicator",
+      "description": "Persistent text label stating who controls the shared surface right now (the agent or the user), visible while work runs and while yielded. Not conveyed by color or cursor shape alone.",
+      "required": false
+    },
+    {
+      "id": "take-control",
+      "description": "Explicit control, reachable by keyboard outside the shared surface, that yields the surface to the user without needing to touch it. Accessible name names the work.",
+      "required": false
+    },
+    {
+      "id": "handback-control",
+      "description": "Explicit control shown while yielded that returns the surface to the agent. Accessible name names the work being resumed.",
+      "required": false
     }
   ],
   "states": [
@@ -62,7 +87,18 @@
       "initial": true,
       "transitionsTo": [
         "cancel-requested",
-        "completed"
+        "completed",
+        "yielded"
+      ]
+    },
+    {
+      "id": "yielded",
+      "description": "The user took the shared surface, by acting on it or by the take-control control. Agent work is paused and issues no new actions until the user hands control back or cancels.",
+      "transitionsTo": [
+        "running",
+        "cancel-requested",
+        "completed",
+        "cancelled"
       ]
     },
     {
@@ -157,9 +193,89 @@
       "id": "escape-cancels",
       "level": "SHOULD",
       "category": "interaction",
-      "statement": "Escape SHOULD request cancellation while focus is within the component.",
-      "rationale": "Escape is the universal stop gesture; supporting it keeps this pattern consistent with streaming-response.",
-      "verification": "Unit test: Escape keydown inside the component while running requests cancellation."
+      "statement": "Escape SHOULD request cancellation while focus is within the component and outside the shared surface.",
+      "rationale": "Escape is the universal stop gesture; supporting it keeps this pattern consistent with streaming-response. Escape pressed on the shared surface belongs to the user's own app (closing a menu, clearing a field), so there it only takes control.",
+      "verification": "Unit test: Escape keydown inside the component while running requests cancellation; Escape on the shared surface yields instead of cancelling."
+    },
+    {
+      "id": "input-preempts",
+      "level": "MUST",
+      "category": "interaction",
+      "statement": "A trusted pointer-down, key-down, wheel, or touch-start event on the shared surface while running MUST move the component to the yielded state before the next agent action is dispatched.",
+      "rationale": "When the agent and the user both have a hand on the same controls, the human's input is the newest and most informed intent. Making it win by default turns 'stop' into something a person does by reflex, not something they hunt for.",
+      "verification": "Unit test: dispatch each listed event type on the surface while running (with an isAgentEvent predicate that marks them as user input, since jsdom cannot create trusted events); the state is yielded synchronously and an agent action submitted through the gate afterward does not run."
+    },
+    {
+      "id": "no-actions-while-yielded",
+      "level": "MUST_NOT",
+      "category": "state",
+      "statement": "The component MUST NOT dispatch agent actions to the shared surface while in the yielded state.",
+      "rationale": "A pause that lets queued clicks and keystrokes keep landing is a fight over the cursor. The user is now driving; the agent's hands are off.",
+      "verification": "Unit test: in yielded, submit three agent actions through the action gate; none runs and each submission returns false."
+    },
+    {
+      "id": "explicit-handback",
+      "level": "MUST_NOT",
+      "category": "state",
+      "statement": "The component MUST NOT return from yielded to running without the user activating the handback control.",
+      "rationale": "Idle time is not consent. A user who stopped moving the mouse may be reading, thinking, or reaching for coffee; an agent that silently grabs the pointer back reverses the very decision the user just made.",
+      "verification": "Unit test with fake timers: enter yielded, advance 10 minutes with no input; state is still yielded. Activate the handback control; state is running."
+    },
+    {
+      "id": "agent-input-ignored",
+      "level": "MUST_NOT",
+      "category": "resilience",
+      "statement": "Input events the agent itself generates MUST NOT trigger preemption.",
+      "rationale": "If the agent's own synthetic clicks count as user input, the component yields to itself and the feature collapses into flicker.",
+      "verification": "Unit test: with the default predicate, untrusted (agent-originated) pointer and key events on the surface leave the state running."
+    },
+    {
+      "id": "in-flight-disclosed",
+      "level": "MUST",
+      "category": "content",
+      "statement": "When the component yields while an agent action is in progress, it MUST report how that action ended: finished, stopped, or left partial.",
+      "rationale": "Preemption is instant but actions are not. Half a typed sentence or a form that submitted anyway is exactly the side effect the user grabbed control to prevent; hiding it repeats the lie partial-work-honesty forbids.",
+      "verification": "Unit test: yield while the host reports an in-flight action, then settle it as partial; the outcome summary names the action and the word partial."
+    },
+    {
+      "id": "control-indicator-updates",
+      "level": "MUST",
+      "category": "content",
+      "statement": "Entering or leaving the yielded state MUST change the control indicator's text to name who controls the surface.",
+      "rationale": "During a handoff, the most important fact on screen is whose move it is. Color or a cursor change alone fails low-vision users and anyone not looking at the cursor.",
+      "verification": "Unit test: the indicator text reads the agent label while running and the user label while yielded, and changes back after handback."
+    },
+    {
+      "id": "yield-announced",
+      "level": "MUST",
+      "category": "accessibility",
+      "statement": "Entering the yielded state and handing control back MUST each be announced through the polite live region.",
+      "rationale": "A screen reader user who pressed a key and stopped the agent gets no visual cursor cue; the announcement is the only confirmation that their input won.",
+      "verification": "Unit test: live region text changes on entering yielded and again on handback."
+    },
+    {
+      "id": "take-control-reachable",
+      "level": "MUST",
+      "category": "accessibility",
+      "statement": "When the agent drives a shared surface, the take-control control MUST be keyboard-operable from outside that surface.",
+      "rationale": "Screen reader virtual-cursor reading and switch scanning often generate no events on the surface, so 'just move the mouse' excludes them. An explicit control is the equivalent path.",
+      "verification": "Unit test plus axe: a native button outside the surface, named with the work label, moves the component to yielded on Enter and Space."
+    },
+    {
+      "id": "pointer-move-threshold",
+      "level": "SHOULD",
+      "category": "resilience",
+      "statement": "Pointer movement SHOULD preempt only after it travels past a host-configurable distance threshold.",
+      "rationale": "A bumped desk or a hand tremor is not intent. Discrete events (press, key, wheel, touch) are unambiguous and preempt at once under input-preempts; continuous movement needs a dead zone.",
+      "verification": "Unit test: 3px of trusted pointer movement leaves the state running; 24px moves it to yielded."
+    },
+    {
+      "id": "resume-rereads-surface",
+      "level": "SHOULD",
+      "category": "resilience",
+      "statement": "On handback, the host SHOULD re-observe the surface before the agent's next action instead of replaying a plan made before the user acted.",
+      "rationale": "The user took control to change something. Replaying stale coordinates clicks whatever now sits where the old button was.",
+      "verification": "Unit test: the handback callback receives a resync flag set to true; code review confirms the host re-reads before acting."
     },
     {
       "id": "undo-pairing",
@@ -189,6 +305,12 @@
         "name": "Name, Role, Value",
         "level": "A",
         "relevance": "The cancel control's name must carry which work it stops."
+      },
+      {
+        "criterion": "2.1.1",
+        "name": "Keyboard",
+        "level": "A",
+        "relevance": "Taking control cannot depend on a pointer; take-control-reachable provides the keyboard path."
       }
     ],
     "keyboard": [
@@ -203,6 +325,18 @@
       {
         "keys": "Escape",
         "action": "Requests cancellation while focus is within the component (SHOULD-level)."
+      },
+      {
+        "keys": "Any key on the shared surface",
+        "action": "Yields the surface to the user (input-preempts)."
+      },
+      {
+        "keys": "Enter or Space on Take control",
+        "action": "Yields the surface without touching it."
+      },
+      {
+        "keys": "Enter or Space on Hand back",
+        "action": "Returns the surface to the agent."
       }
     ],
     "screenReader": [
@@ -213,9 +347,17 @@
       {
         "when": "The work settles",
         "behavior": "Polite announcement of the outcome: cancelled, completed, or completed before cancellation took effect."
+      },
+      {
+        "when": "The user takes control",
+        "behavior": "Polite announcement: you have control, and which work is paused."
+      },
+      {
+        "when": "The user hands control back",
+        "behavior": "Polite announcement that the agent resumed the named work."
       }
     ],
-    "focusManagement": "Focus never moves while it is outside the component. The single exception: if the cancel control holds focus when it is removed, focus moves to the work region (tabindex=\"-1\") instead of being dropped on the body.",
+    "focusManagement": "Focus never moves while it is outside the component. The single exception: if the cancel control holds focus when it is removed, focus moves to the work region (tabindex=\"-1\") instead of being dropped on the body. Yielding never moves focus: the user's input put focus where they want it. Handback does not move focus either. The take-control and hand-back controls are one button whose label changes, so activating it never strands focus.",
     "reducedMotion": "Running and cancelling indicators do not animate under prefers-reduced-motion; state changes render instantly."
   },
   "implementations": [
@@ -226,12 +368,17 @@
     "do": [
       "Name the work in the cancel control: 'Cancel: drafting 7 emails', not 'Cancel'.",
       "Wire cancellation to a real abort mechanism (AbortController, job API) before rendering the control.",
-      "Keep the outcome summary in the same place the progress lived, so the eye does not have to hunt for what happened."
+      "Keep the outcome summary in the same place the progress lived, so the eye does not have to hunt for what happened.",
+      "Show who has control in words: 'You have control' beats a gray cursor.",
+      "Say what the agent was doing when you yielded, and how that action ended."
     ],
     "dont": [
       "Do not confirm cancellation with a dialog; cancel is the safe action.",
       "Do not let late tool results re-open the running state after the user said stop.",
-      "Do not report 'Cancelled' when the work actually finished — disclose the race."
+      "Do not report 'Cancelled' when the work actually finished — disclose the race.",
+      "Do not resume after an idle timeout; wait for Hand back.",
+      "Do not count the agent's own synthetic events as user input.",
+      "Do not make mouse movement the only way to take control."
     ]
   },
   "relatedPatterns": [
@@ -248,6 +395,20 @@
       "title": "MDN: AbortController",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController",
       "note": "The host-side mechanism this pattern's cancel control should be wired to."
+    },
+    {
+      "title": "OpenAI: Meet Skydive",
+      "url": "https://openai.com/index/meet-skydive/",
+      "note": "'Skydive will always prioritize user inputs over agent inputs' (Dec 14, 2026)."
+    },
+    {
+      "title": "Horvitz, Principles of Mixed-Initiative User Interfaces (CHI 1999)",
+      "url": "https://www.erichorvitz.com/chi99horvitz.pdf",
+      "note": "Principle 6: efficient direct invocation and termination."
+    },
+    {
+      "title": "WCAG 2.2 Understanding 2.1.1: Keyboard",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard"
     }
   ]
 }
