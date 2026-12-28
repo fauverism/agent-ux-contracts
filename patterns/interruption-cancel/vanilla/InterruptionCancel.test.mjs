@@ -320,14 +320,14 @@ const withSurface = (options = {}) => {
 const toggleBtn = () => host.querySelector('.interruption-cancel__control-toggle');
 const indicator = () => host.querySelector('.interruption-cancel__control');
 const fire = (el, type, init = {}) => {
-  const Ctor =
-    type.startsWith('pointer') && typeof PointerEvent === 'function'
-      ? PointerEvent
-      : type.startsWith('key')
-        ? KeyboardEvent
-        : type === 'wheel'
-          ? WheelEvent
-          : Event;
+  // jsdom's own constructors: Node's global Event is not a DOM event.
+  const Ctor = type.startsWith('pointer')
+    ? window.PointerEvent
+    : type.startsWith('key')
+      ? window.KeyboardEvent
+      : type === 'wheel'
+        ? window.WheelEvent
+        : window.Event;
   el.dispatchEvent(new Ctor(type, { bubbles: true, cancelable: true, ...init }));
 };
 
@@ -395,7 +395,7 @@ test('agent-input-ignored: with the default predicate, untrusted (agent) events 
 
 test("agent-input-ignored: events the host marks as the agent's do not yield", () => {
   const { ic, field } = withSurface();
-  const agentClick = new Event('pointerdown', { bubbles: true });
+  const agentClick = new window.Event('pointerdown', { bubbles: true });
   agentClick.__agent = true;
   field.dispatchEvent(agentClick);
   assert.equal(ic.getPhase(), 'running');

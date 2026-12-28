@@ -386,7 +386,7 @@ test('agent-input-ignored: with the default predicate, untrusted (agent) events 
 
 test('agent-input-ignored: events the host marks as the agent\'s do not yield', () => {
   const { container } = render(<InterruptionCancel {...takeoverProps} />);
-  const agentClick = new Event('pointerdown', { bubbles: true }) as MaybeAgentEvent;
+  const agentClick = new window.Event('pointerdown', { bubbles: true }) as MaybeAgentEvent;
   agentClick.__agent = true;
   fireEvent(draftField(container), agentClick);
   assert.equal(phase(container), 'running');

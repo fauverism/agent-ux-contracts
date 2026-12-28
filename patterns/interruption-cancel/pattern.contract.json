@@ -3,7 +3,7 @@
   "id": "interruption-cancel",
   "version": "0.2.0",
   "name": "Interruption / Cancel",
-  "summary": "Cancel or take over side-effectful agent work with immediate acknowledgment, an honest account of what already happened, and no silent continuation after the user says stop or acts on the surface themselves.",
+  "summary": "Cancel or take over side-effectful agent work with immediate acknowledgment, an honest account of what already happened, and no silent continuation after the user stops or steps in.",
   "status": "draft",
   "category": "control",
   "aliases": [
