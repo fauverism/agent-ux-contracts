@@ -247,7 +247,7 @@ export const COMPLIANCE_NOTES: Record<string, ComplianceEntry[]> = {
     },
     {
       id: 'no-silent-continuation',
-      anchor: { react: 'wasRunning', vanilla: "this.phase !== 'running' && this.phase !== 'cancel-requested'" },
+      anchor: { react: 'wasRunning', vanilla: "if (this.phase === 'cancel-requested') return;" },
       note: 'Running is re-entered only on a rising edge of a fresh run; late progress renders without resetting the phase.',
     },
     {
@@ -279,6 +279,46 @@ export const COMPLIANCE_NOTES: Record<string, ComplianceEntry[]> = {
       id: 'focus-not-lost',
       anchor: { react: 'reclaimFocusFromCancel', vanilla: '#reclaimFocusFromCancel' },
       note: 'Removing the focused cancel control relocates focus to the work region instead of dropping it on body.',
+    },
+    {
+      id: 'input-preempts',
+      anchor: { react: 'onPointerDownCapture={handleSurfaceInput}', vanilla: 'PREEMPTING_EVENTS' },
+      note: 'Pointer-down, key-down, wheel and touch-start on the shared surface yield control in the capture phase, before the host app can swallow them.',
+    },
+    {
+      id: 'no-actions-while-yielded',
+      anchor: { react: "if (phaseRef.current !== 'running') return false;", vanilla: "if (this.phase !== 'running') return false;" },
+      note: 'Agent actions go through dispatchAgentAction, which refuses to run them unless the phase is running.',
+    },
+    {
+      id: 'explicit-handback',
+      anchor: { react: 'const handBack = ()', vanilla: 'handBack() {' },
+      note: 'Only the Hand back control returns to running; the component owns no timers, so idle time cannot resume the agent.',
+    },
+    {
+      id: 'agent-input-ignored',
+      anchor: { react: 'defaultIsAgentEvent', vanilla: 'defaultIsAgentEvent' },
+      note: 'Untrusted (script-dispatched) events are treated as the agent\u2019s own and never yield; hosts can supply their own isAgentEvent.',
+    },
+    {
+      id: 'in-flight-disclosed',
+      anchor: { react: 'TAKEOVER_TEXT.inFlight', vanilla: 'TAKEOVER_TEXT.inFlight' },
+      note: 'The action in flight at the yield is named in the work region, with finished, stopped or partially done once the host knows.',
+    },
+    {
+      id: 'control-indicator-updates',
+      anchor: { react: 'TAKEOVER_TEXT.userHasControl', vanilla: 'TAKEOVER_TEXT.userHasControl' },
+      note: 'A text indicator says who has control and changes on every yield and handback.',
+    },
+    {
+      id: 'yield-announced',
+      anchor: { react: 'TAKEOVER_TEXT.yielded(workLabel)', vanilla: 'TAKEOVER_TEXT.yielded(this.workLabel)' },
+      note: 'Yield and handback are announced through the same polite live region as cancellation.',
+    },
+    {
+      id: 'take-control-reachable',
+      anchor: { react: 'interruption-cancel__control-toggle', vanilla: 'interruption-cancel__control-toggle' },
+      note: 'One native button outside the surface takes control and hands it back; its label changes so focus is never stranded.',
     },
   ],
   'refusal-messaging': [
