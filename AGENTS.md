@@ -159,7 +159,7 @@ if behavior moved, and update the impls' trace headers.
 - **Theming is single-definition** via `light-dark()`. Force a mode on a subtree
   with `data-theme`. Grays are `color-mix` of ink — no third palette.
 - **The index page must stay 0 JS.** It works because the homepage has no client
-  components; a post-export step (`scripts/static-index.mjs`) strips the runtime
+  components; a post-export step (`site/scripts/static-index.mjs`) strips the runtime
   from `out/index.html`. Don't add a client component to the homepage without
   accepting the JS cost.
 - **Keep client interactivity in isolated `'use client'` islands** (currently

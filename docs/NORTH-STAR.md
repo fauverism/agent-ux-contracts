@@ -15,7 +15,7 @@ doc; its companions cover the rest:
 | What can people do with it, and does that work? | [`journeys/`](journeys/README.md) |
 | Who else is near this? | [`research/landscape.md`](research/landscape.md) |
 
-**Last verified against the repo: 2026-11-11.** Run `/catch-up` for a fresh
+**Last verified against the repo: 2026-12-26.** Run `/catch-up` for a fresh
 read; run `/drift-check` to test this file against reality.
 
 ---
@@ -78,7 +78,7 @@ running UI against a contract from a browser, measuring what the catalog
 changes, turning a production incident into a rule, and serving a team's
 private rules in the same format.
 
-## Where it stands (2026-11-11)
+## Where it stands (2026-12-26)
 
 Built and green:
 
@@ -91,6 +91,11 @@ Built and green:
   Code, RSS, subscribe.
 - `npm run check` passes end to end. `npm --prefix site run build` produces a
   clean static export.
+- The site is live at `https://ai-ux-patterns-tan.vercel.app` (`SITE_URL` in
+  `site/lib/site.ts`), deployed from `main`.
+- The MCP server is packaged for npm as `agent-ux-contracts-mcp`, with its own
+  copy of the catalog ([`mcp-server/DESIGN.md`](../mcp-server/DESIGN.md),
+  amendment 21).
 
 Not true yet, in rough order of how much each blocks real use. This table is
 the launch view. The full list, with evidence per use case, is the gap index:
@@ -98,13 +103,18 @@ the launch view. The full list, with evidence per use case, is the gap index:
 
 | # | Gap | Evidence | Kind |
 | --- | --- | --- | --- |
-| 1 | **The site is not live.** `https://agent-ux-contracts.vercel.app` returns Vercel `DEPLOYMENT_NOT_FOUND`. | `curl -I` on 2026-11-11; `SITE_URL` in `site/lib/site.ts` | Launch blocker |
-| 3 | **The MCP server only installs from a local clone.** Both packages are `private`, nothing is published, setup needs an absolute path to `dist/index.js`. | `mcp-server/package.json`, `mcp-server/README.md` | Product gap |
-| 4 | **The subscribe form posts to an unclaimed Buttondown username.** | `BUTTONDOWN_USERNAME` in `site/lib/site.ts` | Launch blocker |
+| 3 | **The MCP server is not on npm yet.** The package is publishable and the READMEs show `npx -y agent-ux-contracts-mcp`, but the registry returns 404 for that name, so the line fails for anyone who runs it. | `curl` on the npm registry, 2026-12-26; `mcp-server/package.json`, `README.md` | Launch blocker |
 | 5 | **The 90-second demo is scripted but not recorded.** | `mcp-server/DEMO.md` | Launch asset |
 | 6 | **No real usage signal.** The search evals are authored, not harvested from real agent queries. | `mcp-server/evals/cases.ts` | Learning gap |
 | 8 | **The "don't use this here" warning only reaches wording the contracts anticipate.** It no longer fires on substrings or single shared words, and it quotes the right exclusion. A paraphrase that shares no words with the exclusion text still draws nothing. This is the capability no neighbor has. | [`mcp-server/DESIGN.md`](../mcp-server/DESIGN.md) amendment 17; `know-when-not-to` journey | Product gap; the full fix is the deferred embeddings provider |
 | 9 | **Some proof is thinner than it reads.** At least one accessibility test is named for a rule it only partly proves. The `contract-auditor` has not been run across the catalog. | [Baseline run](journeys/runs/2026-11-11-baseline.md) | Defect, in scope |
+
+Closed on 2026-12-25: gap 4, the subscribe form posting to an unclaimed
+Buttondown username. It now posts to the `fauver` list (`BUTTONDOWN_USERNAME`
+in `site/lib/site.ts`). The numbers of the other gaps are unchanged.
+
+Closed on 2026-12-17: gap 1, the site not being live. Production is
+`https://ai-ux-patterns-tan.vercel.app`, and `SITE_URL` points there.
 
 Closed on 2026-11-30: gap 2, the license forbidding the adoption path.
 `LICENSE.md` is now MIT, and the root and MCP `package.json` files say so.

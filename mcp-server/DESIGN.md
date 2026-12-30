@@ -570,7 +570,7 @@ Approved design, adjusted where implementation proved a decision wrong:
     copy — a second source of truth for contracts. `prepack` repeats
     `prepublishOnly` because `npm pack` does not run the latter.
 
-The 19-case scorecard (`npm run eval`, wired into `npm run check`) is the
+The search scorecard (`npm run eval`, wired into `npm run check`) is the
 regression harness for all of the above: 100% at ship.
 
 Out of scope for v1 (per CLAUDE.md): HTTP transport, embeddings, a third

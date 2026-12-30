@@ -29,13 +29,13 @@ Grouped by the status each file claims. Run
 | --- | --- |
 | [`self-explaining-regression`](self-explaining-regression.journey.json) | A later agent breaks a rule; the failing test names the rule and the reason |
 | [`probe-a-running-ui`](probe-a-running-ui.journey.json) | Judge any running UI against a contract from a browser, with no source access |
+| [`know-when-not-to`](know-when-not-to.journey.json) | The catalog talks an agent out of a pattern that does not fit |
 
 ### Partly works
 
 | Journey | In one line |
 | --- | --- |
 | [`ground-a-coding-agent`](ground-a-coding-agent.journey.json) | Find, scaffold, verify, pin. The core journey |
-| [`know-when-not-to`](know-when-not-to.journey.json) | The catalog talks an agent out of a pattern that does not fit |
 | [`certify-your-own-components`](certify-your-own-components.journey.json) | Adopt the rules in your own stack, for a design system or a generative-UI catalog |
 | [`audit-existing-ui`](audit-existing-ui.journey.json) | Review existing code against a contract, line by line |
 | [`pin-and-drift-watch`](pin-and-drift-watch.journey.json) | Copied code that knows when its rules changed |
